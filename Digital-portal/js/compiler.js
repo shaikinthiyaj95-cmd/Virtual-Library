@@ -657,12 +657,29 @@ function displayResult(result) {
 // ============================================================
 
 const dynamicScripts = {};
+/* SRI hashes for the exact-pinned CDN builds below.  Versions are pinned
+   (no floating @5/@6) so a CDN-side update cannot silently change the
+   code that runs in this page. */
+const DYNAMIC_SCRIPT_INTEGRITY = {
+    "https://cdn.jsdelivr.net/npm/vega@5.33.1/build/vega.min.js":
+        "sha384-NMXhl2TbCXxcN7o4ROC56Funm78m4AylL8gMg/7Kn4YU+wrm23K9l7cY8lDRXQ9d",
+    "https://cdn.jsdelivr.net/npm/vega-lite@6.5.0/build/vega-lite.min.js":
+        "sha384-pV2l7nzmyxZh02knvUH7N8zvtyCYsYiGt+SsE/emG/dFiBI6G0YJZFZ2FzEX72P3",
+    "https://cdn.jsdelivr.net/npm/vega-embed@6.29.0/build/vega-embed.min.js":
+        "sha384-M+Ax7e/WFJpxSOF09HzI+Sj4wg9ottVd/uxmV2ItGGh02fLH28t2FAOJx3TJBap5",
+    "https://cdn.jsdelivr.net/npm/@bokeh/bokehjs@3.6.3/build/js/bokeh.min.js":
+        "sha384-mAMcsTD3asCCtwlFrTGsdKLfEjuR3/ys2QEJvfNCesw02EQNmSzoUHh29Vvbyprp"
+};
 
 function loadScriptOnce(src) {
     if (!dynamicScripts[src]) {
         dynamicScripts[src] = new Promise(function (resolve, reject) {
             const script = document.createElement("script");
             script.src = src;
+            if (DYNAMIC_SCRIPT_INTEGRITY[src]) {
+                script.integrity = DYNAMIC_SCRIPT_INTEGRITY[src];
+                script.crossOrigin = "anonymous";
+            }
             script.onload = function () { resolve(true); };
             script.onerror = function () {
                 delete dynamicScripts[src];
@@ -699,6 +716,90 @@ function mbuNode(tag, className, text) {
     if (className) node.className = className;
     if (text !== undefined && text !== null) node.textContent = String(text);
     return node;
+}
+
+/* ---- HTML output sanitizer ----------------------------------------
+   Program output may contain arbitrary markup (e.g. DataFrame.to_html()
+   or a hand-written HTML string).  Only formatting tags survive; all
+   scripts, event handlers, frames, forms and unsafe URL schemes are
+   removed so a notebook cannot take over the portal. */
+const MBU_HTML_TAGS = {
+    A: 1, B: 1, BLOCKQUOTE: 1, BR: 1, CAPTION: 1, CODE: 1, COL: 1, COLGROUP: 1,
+    DD: 1, DEL: 1, DETAILS: 1, DIV: 1, DL: 1, DT: 1, EM: 1, FIGCAPTION: 1,
+    FIGURE: 1, H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, HR: 1, I: 1,
+    IMG: 1, INS: 1, KBD: 1, LI: 1, MARK: 1, OL: 1, P: 1, PRE: 1, Q: 1,
+    S: 1, SAMP: 1, SMALL: 1, SPAN: 1, STRONG: 1, SUB: 1, SUMMARY: 1, SUP: 1,
+    TABLE: 1, TBODY: 1, TD: 1, TFOOT: 1, TH: 1, THEAD: 1, TR: 1, U: 1, UL: 1
+};
+const MBU_HTML_ATTRS = {
+    "class": 1, "href": 1, "src": 1, "alt": 1, "title": 1, "width": 1,
+    "height": 1, "colspan": 1, "rowspan": 1, "scope": 1, "style": 1,
+    "align": 1, "valign": 1, "dir": 1, "lang": 1
+};
+const MBU_HTML_DROP = {
+    SCRIPT: 1, STYLE: 1, IFRAME: 1, FRAME: 1, FRAMESET: 1, OBJECT: 1,
+    EMBED: 1, APPLET: 1, LINK: 1, META: 1, BASE: 1, FORM: 1, INPUT: 1,
+    BUTTON: 1, SELECT: 1, TEXTAREA: 1, TEMPLATE: 1, SVG: 1, MATH: 1,
+    NOSCRIPT: 1, PORTAL: 1
+};
+
+function mbuSanitizeUrl(value, attr) {
+    const raw = String(value == null ? "" : value).trim();
+    if (!raw) return "";
+    if (raw.charAt(0) === "#") return raw;
+    const match = /^([a-z][a-z0-9+.-]*):/i.exec(raw);
+    if (!match) return raw;
+    const scheme = match[1].toLowerCase();
+    if (scheme === "http" || scheme === "https" || scheme === "mailto" ||
+        scheme === "tel" || scheme === "blob" || scheme === "mbu-blob") return raw;
+    if (scheme === "data" && attr === "src" &&
+        /^data:image\/(png|jpe?g|gif|webp);/i.test(raw)) return raw;
+    return "";
+}
+
+function mbuSanitizeHtml(html) {
+    if (!html) return "";
+    const doc = new DOMParser().parseFromString(
+        "<body>" + String(html) + "</body>", "text/html");
+    const body = doc.body;
+    if (!body) return "";
+
+    function clean(node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+            if (child.nodeType === 3) return;
+            if (child.nodeType !== 1) { child.remove(); return; }
+            const tag = child.tagName.toUpperCase();
+            if (MBU_HTML_DROP[tag]) { child.remove(); return; }
+            if (!MBU_HTML_TAGS[tag]) {
+                /* Unknown wrapper: keep its text / children, drop the tag. */
+                clean(child);
+                while (child.firstChild) node.insertBefore(child.firstChild, child);
+                child.remove();
+                return;
+            }
+            Array.prototype.slice.call(child.attributes).forEach(function (attr) {
+                const name = attr.name.toLowerCase();
+                if (/^on/.test(name) || name === "srcdoc" || !MBU_HTML_ATTRS[name]) {
+                    child.removeAttribute(attr.name);
+                    return;
+                }
+                if ((name === "href" || name === "src")) {
+                    const safe = mbuSanitizeUrl(attr.value, name);
+                    if (!safe) child.removeAttribute(attr.name);
+                    else child.setAttribute(attr.name, safe);
+                } else if (name === "style" &&
+                    /expression\s*\(|javascript:|behavior\s*:|-moz-binding|url\s*\(/i.test(attr.value)) {
+                    child.removeAttribute(attr.name);
+                }
+            });
+            if (tag === "A") child.setAttribute("rel", "noopener noreferrer");
+            if (tag === "IMG") child.setAttribute("loading", "lazy");
+            clean(child);
+        });
+    }
+
+    clean(body);
+    return body.innerHTML;
 }
 
 function mbuTextBlock(text) {
@@ -929,12 +1030,12 @@ function mbuPlotlyBlock(spec) {
 
 function mbuVegaBlock(spec) {
     const box = mbuNode("div", "plot-img vega-chart");
-    loadScriptOnce("https://cdn.jsdelivr.net/npm/vega@5/build/vega.min.js")
+    loadScriptOnce("https://cdn.jsdelivr.net/npm/vega@5.33.1/build/vega.min.js")
         .then(function () {
-            return loadScriptOnce("https://cdn.jsdelivr.net/npm/vega-lite@6/build/vega-lite.min.js");
+            return loadScriptOnce("https://cdn.jsdelivr.net/npm/vega-lite@6.5.0/build/vega-lite.min.js");
         })
         .then(function () {
-            return loadScriptOnce("https://cdn.jsdelivr.net/npm/vega-embed@6/build/vega-embed.min.js");
+            return loadScriptOnce("https://cdn.jsdelivr.net/npm/vega-embed@6.29.0/build/vega-embed.min.js");
         })
         .then(function () {
             return window.vegaEmbed(box, spec, { actions: false, renderer: "svg" });
@@ -946,21 +1047,34 @@ function mbuVegaBlock(spec) {
 }
 
 let mbuBokehSeq = 0;
+function mbuBokehFallback(box, item) {
+    /* Last-resort path for components() output that carries a ready-made
+       div + script.  The script runs inside a sandboxed iframe, never in
+       the portal's own window. */
+    const src = String(item.script || "")
+        .replace(/^\s*<script[^>]*>/i, "")
+        .replace(/<\/script>\s*$/i, "")
+        .replace(/<\/script/gi, "<\\/script");
+    const html = "<!doctype html><html><head><meta charset=\"utf-8\">" +
+        "<script src=\"https://cdn.jsdelivr.net/npm/@bokeh/bokehjs@3.6.3/build/js/bokeh.min.js\" integrity=\"sha384-mAMcsTD3asCCtwlFrTGsdKLfEjuR3/ys2QEJvfNCesw02EQNmSzoUHh29Vvbyprp\" crossorigin=\"anonymous\"><\/script>" +
+        "</head><body style=\"margin:0\">" + String(item.div || "") +
+        "<script>" + src + "<\/script></body></html>";
+    const frame = document.createElement("iframe");
+    frame.className = "mbu-bokeh-frame";
+    frame.title = "Bokeh chart";
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.setAttribute("referrerpolicy", "no-referrer");
+    frame.srcdoc = html;
+    box.appendChild(frame);
+}
+
 function mbuBokehBlock(item) {
     const box = mbuNode("div", "plot-img bokeh-chart");
     box.id = "mbu-bokeh-" + (++mbuBokehSeq);
     loadScriptOnce("https://cdn.jsdelivr.net/npm/@bokeh/bokehjs@3.6.3/build/js/bokeh.min.js")
         .then(function () {
-            if (!window.Bokeh || !window.Bokeh.embed) {
+            if (!window.Bokeh) {
                 throw new Error("bokehJS did not initialise");
-            }
-            if (item && item.div && item.script) {
-                box.innerHTML = item.div;
-                const src = String(item.script)
-                    .replace(/^\s*<script[^>]*>/i, "")
-                    .replace(/<\/script>\s*$/i, "");
-                new Function(src)();
-                return;
             }
             const embed = (window.Bokeh && (window.Bokeh.embed || window.Bokeh.Embed)) ||
                 (window.Bokeh && window.Bokeh.Document && window.Bokeh.Document.embed_item) ||
@@ -972,6 +1086,10 @@ function mbuBokehBlock(item) {
             }
             if (window.Bokeh && typeof window.Bokeh.embed_item === "function") {
                 window.Bokeh.embed_item(item, box.id);
+                return;
+            }
+            if (item && item.div && item.script) {
+                mbuBokehFallback(box, item);
                 return;
             }
             throw new Error("bokeh embed API not found");
@@ -1042,7 +1160,7 @@ function renderRichOutputs(container, result) {
             case "html":
                 rich = true;
                 node = mbuNode("div", "mbu-block mbu-html");
-                node.innerHTML = output.html || "";
+                node.innerHTML = mbuSanitizeHtml(output.html || "");
                 break;
             case "json":
                 rich = true;

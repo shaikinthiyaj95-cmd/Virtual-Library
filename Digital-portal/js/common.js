@@ -4,7 +4,7 @@
    Load order in every page: data.js -> common.js -> page script.
    ===================================================================== */
 
-const STORE = { theme: "mbu-theme", custom: "mbu-custom-experiments", subject: "mbu-selected-subject" };
+const STORE = { theme: "mbu-theme", subject: "mbu-selected-subject", sidebar: "mbu-sidebar-hidden" };
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -13,6 +13,72 @@ function esc(value) {
   return String(value).replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
   }[c]));
+}
+
+/* ---------------- URL safety --------------------------------------
+   esc() protects the HTML attribute syntax but not the URL scheme, so a
+   JavaScript URL imported through Edit Mode would otherwise run.  Every
+   link/image in the page is normalised after render (and on mutation),
+   which covers data-driven templates, imports and user content alike. */
+const SAFE_SCHEMES = { "http": 1, "https": 1, "mailto": 1, "tel": 1, "blob": 1, "mbu-blob": 1 };
+
+function safeUrl(value, attr) {
+  const raw = String(value == null ? "" : value).trim();
+  if (!raw) return "";
+  if (raw.charAt(0) === "#") return raw;
+  const match = /^([a-z][a-z0-9+.-]*):/i.exec(raw);
+  if (!match) return raw; /* relative URL */
+  const scheme = match[1].toLowerCase();
+  if (SAFE_SCHEMES[scheme]) return raw;
+  if (scheme === "about" && /^about:blank$/i.test(raw)) return raw;
+  if (scheme === "data" && attr === "src" &&
+      /^data:image\/(png|jpe?g|gif|webp|svg\+xml);/i.test(raw)) {
+    return raw;
+  }
+  return "";
+}
+
+function sanitizeUrlAttributes(root) {
+  const scope = root || document;
+  if (!scope.querySelectorAll) return;
+  const selector = "a[href], area[href], img[src], iframe[src], source[src], video[src], audio[src], embed[src], track[src]";
+  scope.querySelectorAll(selector).forEach((el) => {
+    ["href", "src"].forEach((attr) => {
+      if (!el.hasAttribute(attr)) return;
+      const value = el.getAttribute(attr);
+      if (!value || value === "#") return;
+      if (safeUrl(value, attr)) return;
+      el.removeAttribute(attr);
+      el.setAttribute("data-unsafe-url", "1");
+      if (el.tagName === "A" || el.tagName === "AREA") {
+        el.setAttribute("aria-disabled", "true");
+        el.setAttribute("title", "Blocked unsafe link");
+      }
+    });
+  });
+}
+
+let sanitizeQueued = false;
+function scheduleUrlSanitize() {
+  if (sanitizeQueued) return;
+  sanitizeQueued = true;
+  const run = () => {
+    sanitizeQueued = false;
+    sanitizeUrlAttributes(document);
+  };
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+  else setTimeout(run, 0);
+}
+
+function initUrlSafety() {
+  sanitizeUrlAttributes(document);
+  if (typeof MutationObserver !== "function") return;
+  new MutationObserver(scheduleUrlSanitize).observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["href", "src"]
+  });
 }
 
 function storageGet(key) {
@@ -55,6 +121,7 @@ function getSubjectName(id) {
 
 function setSelectedSubject(id) {
   if (id) storageSet(STORE.subject, id);
+  if (typeof renderSidebarSubject === "function") renderSidebarSubject();
 }
 
 function subjectFromUrl() {
@@ -75,94 +142,40 @@ function resolveSubjectId() {
   return list[0].id;
 }
 
+/* The subject the user actually chose (?subject= or the stored pick),
+   or "" when nobody has chosen one yet.  Unlike resolveSubjectId()
+   this never falls back to the first subject - the Experiments page
+   uses it to ask for a subject before listing anything. */
+function getExplicitSubjectId() {
+  const list = getSubjects();
+  if (!list.length) return "";
+  const urlId = subjectFromUrl();
+  if (urlId && getSubjectById(urlId)) return urlId;
+  const stored = storageGet(STORE.subject);
+  if (stored && getSubjectById(stored)) return stored;
+  return "";
+}
+function hasExplicitSubject() { return !!getExplicitSubjectId(); }
+
 /* Adds ?subject=<id> to a page URL (the routing convention used by
    every link so subjects are never mixed). */
 function withSubject(url, subjectId) {
   const sid = subjectId === undefined ? resolveSubjectId() : subjectId;
   if (!sid) return url;
-  return url + (url.indexOf("?") >= 0 ? "&" : "?") + "subject=" + encodeURIComponent(sid);
+  const hashAt = url.indexOf("#");
+  const base = hashAt >= 0 ? url.slice(0, hashAt) : url;
+  const hash = hashAt >= 0 ? url.slice(hashAt) : "";
+  const encoded = encodeURIComponent(sid);
+  if (/[?&]subject=/.test(base)) {
+    return base.replace(/([?&])subject=[^&]*/, "$1subject=" + encoded) + hash;
+  }
+  return base + (base.indexOf("?") >= 0 ? "&" : "?") + "subject=" + encoded + hash;
 }
 
 /* True when item belongs to subjectId ("" = no scoping / no subjects). */
 function subjectMatch(item, subjectId) {
   if (!subjectId) return true;
   return Boolean(item) && item.subjectId === subjectId;
-}
-
-/* ---------------- Custom (user-added) experiments ---------------- */
-function loadCustom() {
-  try { return JSON.parse(storageGet(STORE.custom) || "[]"); } catch (e) { return []; }
-}
-function saveCustom(list) {
-  storageSet(STORE.custom, JSON.stringify(list));
-}
-
-/* Turns the small object saved from the modal into a full experiment */
-function normalizeCustom(c) {
-  const num = Number(c.id);
-  const id = pad2(num);
-  const names = c.subNames && c.subNames.length ? c.subNames : ["Main Task"];
-  const subs = names.map((name, i) => {
-    const letter = String.fromCharCode(65 + i);
-    return {
-      id: num + letter,
-      letter: letter,
-      name: name,
-      youtube: c.youtube || YT(name),
-      github: c.github || GH,
-      aim: 'To complete the task "' + name + '" as part of ' + c.name + ".",
-      problemStatement:
-        'This sub-experiment covers "' + name + '". Describe the problem you are solving, the data you use and the result you expect before running the code.',
-      tools: ["Python 3", "Jupyter Notebook"],
-      explanation:
-        'This part of the experiment deals with "' + name + '". Add a short explanation of the concept here so that another student can follow your work.',
-      procedure: [
-        "Read the aim and problem statement",
-        "Prepare the dataset or input",
-        "Write the code",
-        "Run the code and capture the output",
-        "Record observations and the conclusion"
-      ],
-      code: "# Experiment " + id + letter + ": " + name + "\n# Add your code here\nprint(\"Experiment " + id + letter + " - " + name + "\")",
-      input: "Describe the dataset or values required for this task.",
-      result: "Experiment " + id + letter + " - " + name,
-      analysis: "Explain what the output shows and whether it matches your expectation.",
-      conclusion: "Summarise what you learned from " + id + letter + ".",
-      files: []
-    };
-  });
-  return {
-    id: id,
-    name: c.name,
-    topic: c.name,
-    tools: ["Python 3", "Jupyter Notebook"],
-    description: c.description,
-    youtube: c.youtube || YT(c.name + " tutorial"),
-    github: c.github || GH,
-    overview: c.description,
-    aim: "To complete the experiment \"" + c.name + "\" and record the results.",
-    problemStatement: "Describe the problem that this experiment solves.",
-    dataset: {
-      name: "To be specified",
-      source: "To be specified",
-      records: "To be specified",
-      features: "To be specified",
-      types: "To be specified"
-    },
-    methodology: [
-      "Understand the aim and the problem statement.",
-      "Collect or load the dataset.",
-      "Perform each sub-experiment in order.",
-      "Record the outputs and observations.",
-      "Write the analysis and conclusion."
-    ],
-    analysis: "Add the analysis of this experiment here.",
-    results: "Add the results of this experiment here.",
-    architecture: ["Dataset", "Data Collection", "Cleaning", "Preprocessing", "Analysis", "Results"],
-    subExperiments: subs,
-    subjectId: c.subjectId || (typeof SUBJECT_DEFAULT_ID !== "undefined" ? SUBJECT_DEFAULT_ID : "data-science"),
-    custom: true
-  };
 }
 
 /* Experiments come from the editable store (MBUData, localStorage key
@@ -184,11 +197,7 @@ function getExperimentSource(subjectId) {
 
 function getAllExperiments(subjectId) {
   const sid = subjectId === undefined ? resolveSubjectId() : subjectId;
-  const defaults = typeof SUBJECT_DEFAULT_ID !== "undefined" ? SUBJECT_DEFAULT_ID : "data-science";
   return getExperimentSource(sid)
-    .concat(loadCustom()
-      .filter((c) => !sid || (c.subjectId || defaults) === sid)
-      .map(normalizeCustom))
     .sort((a, b) => Number(a.id) - Number(b.id));
 }
 
@@ -263,6 +272,33 @@ function initSidebar() {
   overlay.addEventListener("click", () => setOpen(false));
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
   $$("a", sidebar).forEach((a) => a.addEventListener("click", () => setOpen(false)));
+
+  /* Hide/show sidebar option (desktop; on small screens the hamburger
+     above already slides the sidebar in and out).  The preference is
+     stored so the hidden state survives navigation and reloads; the
+     inline head snippet in every page applies it before first paint. */
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "icon-btn sidebar-toggle";
+  toggle.id = "sidebarToggle";
+  toggle.innerHTML = '<span aria-hidden="true">⇤</span>';
+  function syncSidebarToggle() {
+    const hidden = document.documentElement.classList.contains("sidebar-hidden");
+    toggle.setAttribute("aria-expanded", String(!hidden));
+    toggle.setAttribute("aria-label", hidden ? "Show sidebar" : "Hide sidebar");
+    toggle.title = hidden ? "Show sidebar" : "Hide sidebar";
+    toggle.firstChild.textContent = hidden ? "⇥" : "⇤";
+  }
+  toggle.addEventListener("click", () => {
+    const hidden = document.documentElement.classList.toggle("sidebar-hidden");
+    storageSet(STORE.sidebar, hidden ? "1" : "0");
+    syncSidebarToggle();
+  });
+  const themeBtn = $("#themeToggle");
+  const actions = $(".topbar-actions");
+  if (themeBtn && themeBtn.parentNode) themeBtn.parentNode.insertBefore(toggle, themeBtn);
+  else if (actions) actions.appendChild(toggle);
+  syncSidebarToggle();
 }
 
 /* ---------------- Active navigation state ---------------- */
@@ -426,11 +462,82 @@ function mountSubjectSwitcher(host, opts) {
   host.appendChild(wrap);
 }
 
+/* ---------------- Current subject shown in the sidebar --------------
+   The selected subject gets its own block in the sidebar (like a
+   separate page entry): its name plus direct links to that subject's
+   Modules and Experiments, and a way to change the subject. */
+let sidebarSubjectRendering = false;
+function renderSidebarSubject() {
+  if (sidebarSubjectRendering) return;
+  const sidebar = $("#sidebar");
+  if (!sidebar) return;
+  sidebarSubjectRendering = true;
+  try {
+    const sid = resolveSubjectId();
+    const s = sid ? getSubjectById(sid) : null;
+    let block = document.getElementById("sidebarSubject");
+    if (!s) { if (block) block.remove(); return; }
+    if (!block) {
+      block = document.createElement("div");
+      block.className = "sidebar-subject";
+      block.id = "sidebarSubject";
+      /* Shown right after the Dashboard entry at the top of the nav. */
+      const dash = sidebar.querySelector('a[data-nav-id="dashboard"]');
+      if (dash && typeof dash.after === "function") dash.after(block);
+      else {
+        const foot = $(".sidebar-foot", sidebar);
+        if (foot) sidebar.insertBefore(block, foot);
+        else sidebar.appendChild(block);
+      }
+    }
+    block.textContent = "";
+
+    const label = document.createElement("span");
+    label.className = "sidebar-subject-label";
+    label.textContent = "Current subject";
+    block.appendChild(label);
+
+    const name = document.createElement("strong");
+    name.className = "sidebar-subject-name";
+    name.textContent = s.name;
+    block.appendChild(name);
+
+    const links = document.createElement("div");
+    links.className = "sidebar-subject-links";
+    [["❏ Modules", "modules.html"], ["🧪 Experiments", "experiments.html"]].forEach((pair) => {
+      const a = document.createElement("a");
+      a.href = withSubject(pair[1], sid);
+      a.setAttribute("data-nav", "");
+      a.textContent = pair[0];
+      links.appendChild(a);
+    });
+    const change = document.createElement("a");
+    change.href = "subjects.html";
+    change.setAttribute("data-nav", "");
+    change.className = "sidebar-subject-change";
+    change.textContent = "Change subject →";
+    links.appendChild(change);
+    block.appendChild(links);
+  } finally {
+    sidebarSubjectRendering = false;
+  }
+}
+window.renderSidebarSubject = renderSidebarSubject;
+
 /* ---------------- Start-up for every page ---------------- */
 function initCommon(activeNavId) {
+  /* Any failed localStorage write in MBUData surfaces here, so a save
+     that silently did not stick is never reported as successful. */
+  window.addEventListener("mbu:storage-error", (event) => {
+    const detail = (event && event.detail) || {};
+    showToast(detail.message ||
+      "Browser storage is full or blocked. Your last change was not saved.");
+  });
   initTheme();
+  renderSidebarSubject();
   initSidebar();
   initPageTransitions();
   initTopAvatar();
+  initUrlSafety();
   if (activeNavId) setActiveNav(activeNavId);
 }

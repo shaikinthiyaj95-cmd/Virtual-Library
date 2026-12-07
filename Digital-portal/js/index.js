@@ -1,10 +1,10 @@
 /* =====================================================================
-   index.js  -  Dashboard only: student ID card, hero stats and the
+   index.js  -  Home only: student ID card, hero stats and the
    "Suggestions to learn this subject" tiles. Search, experiment
    cards and the Add Experiment modal live in experiments.js.
    ===================================================================== */
 (function () {
-  initCommon("dashboard");
+  initCommon("home");
 
   /* ---------- Profile (ID card) ---------- */
   function renderProfile() {
@@ -44,13 +44,17 @@
       return;
     }
 
-    grid.innerHTML = list.map((s) => `
-      <a class="res-tile" href="${esc(s.url)}" target="_blank" rel="noopener"
+    grid.innerHTML = list.map((s) => {
+      const safe = (typeof safeUrl === "function") ? safeUrl(s.url, "href") : String(s.url || "");
+      if (!safe) return "";
+      return `
+      <a class="res-tile" href="${esc(safe)}" target="_blank" rel="noopener noreferrer"
          aria-label="${esc(s.platform)} — opens in a new tab">
         <span aria-hidden="true">${esc(s.icon || "★")}</span>
         <strong>${esc(s.platform)}</strong>
         <small>${esc(s.note || "")}</small>
-      </a>`).join("");
+      </a>`;
+    }).join("");
   }
 
   renderProfile();

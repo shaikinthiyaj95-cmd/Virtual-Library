@@ -11,9 +11,41 @@
   const clearBtn = $("#clearSearch");
   const countEl = $("#resultCount");
 
-  const subjectId = resolveSubjectId();
-  const subject = getSubjectById(subjectId);
-  const subjectLabel = subject ? subject.name : "";
+  /* Subject-oriented: experiments belong to one subject, so nothing
+     is listed until a subject has actually been chosen (via the gate
+     below, the Subjects page, or the sidebar subject block). */
+  let subjectId = (typeof getExplicitSubjectId === "function")
+    ? getExplicitSubjectId() : resolveSubjectId();
+  let subject = subjectId ? getSubjectById(subjectId) : null;
+  let subjectLabel = subject ? subject.name : "";
+  const gate = $("#subjectGate");
+  const gateSubjects = $("#gateSubjects");
+  const searchPanel = $("#searchPanel");
+  const listSection = $("#expListSection");
+
+  function renderGate() {
+    if (!gateSubjects) return;
+    const list = (typeof getSubjects === "function") ? getSubjects() : [];
+    gateSubjects.innerHTML = list.map((s) => `
+      <a class="res-tile" data-nav href="${esc(withSubject("experiments.html", s.id))}"
+         data-gate-subject="${esc(s.id)}" aria-label="View experiments for ${esc(s.name)}">
+        <span aria-hidden="true">◈</span>
+        <strong>${esc(s.name)}</strong>
+        <small>Select to view its experiments</small>
+      </a>`).join("");
+    gateSubjects.querySelectorAll("[data-gate-subject]").forEach((a) => {
+      a.addEventListener("click", () => setSelectedSubject(a.getAttribute("data-gate-subject")));
+    });
+  }
+
+  function applyGate() {
+    const gated = !subjectId;
+    if (gate) gate.hidden = !gated;
+    if (searchPanel) searchPanel.hidden = gated;
+    if (listSection) listSection.hidden = gated;
+    if (gated) renderGate();
+    return gated;
+  }
 
   /* ---------- Search ---------- */
   function searchText(e) {
@@ -25,13 +57,7 @@
   }
 
   function filterExperiments(query) {
-    const all = (window.MBUData && window.MBUData.getState().experimentConfigs) ? (function(){
-      const LETTERS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"];
-      function buildSub(cfg,s,i){ const letter=LETTERS[i]; const num=Number(cfg.id); const [name,aim,concept,steps,code,result,insight]=s; const aimRest=aim.replace(/^To /,""); const YT=(q)=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q); const GH="https://github.com/"; return {id:num+letter,letter,name,youtube:YT(name+" "+cfg.topic+" tutorial"),github:GH,aim,problemStatement:'Every data science workflow depends on getting "'+name+'" right. Without it, later steps such as modelling and reporting rest on unreliable inputs. This sub-experiment practises the technique on the '+cfg.dataset.name+' so the student can apply it confidently to new data.',tools:cfg.tools,explanation:concept,procedure:steps.split("|"),code,input:cfg.dataset.name+" ("+cfg.dataset.records+"). Make sure the data file or library dataset is available in your working folder or Python environment before running the code.",result,analysis:insight,conclusion:"In "+num+letter+", the student learned how to "+(aimRest.charAt(0).toLowerCase()+aimRest.slice(1))+" The same approach can now be reused on any similar dataset, and the output can be checked against the expected result shown above."}; }
-      function buildExperiment(cfg){ const YT=(q)=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q); const GH="https://github.com/"; return {id:cfg.id,subjectId:cfg.subjectId||SUBJECT_DEFAULT_ID,name:cfg.name,topic:cfg.topic,tools:cfg.tools,description:cfg.description,youtube:YT(cfg.name+" tutorial"),github:GH,overview:cfg.overview,aim:cfg.aim,problemStatement:cfg.problem,dataset:cfg.dataset,methodology:cfg.methodology,analysis:cfg.analysis,results:cfg.results,architecture:cfg.architecture,subExperiments:(cfg.subs||[]).map((s,i)=>buildSub(cfg,s,i)),files:Array.isArray(cfg.files)?cfg.files:[]}; }
-      return (window.MBUData.getState().experimentConfigs).map(buildExperiment)
-        .filter((e)=>!subjectId||e.subjectId===subjectId);
-    })() : getAllExperiments(subjectId);
+    const all = getAllExperiments(subjectId);
     const q = query.trim().toLowerCase();
     if (!q) return all;
 
@@ -70,15 +96,49 @@
       </article>`;
   }
 
+  /* Experiments are split into their subject's modules by concept;
+     anything without a matching module lands in "Other experiments". */
+  function groupedHtml(list, animClass) {
+    const modules = (typeof getModules === "function") ? getModules(subjectId) : [];
+    const known = {};
+    modules.forEach((m) => { known[String(m.id)] = m; });
+    const groups = {};
+    list.forEach((e) => {
+      const key = (e.moduleId == null || e.moduleId === "") ? "_other" : String(e.moduleId);
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(e);
+    });
+    let idx = 0;
+    let html = "";
+    function renderGroup(heading, items) {
+      html += `<section class="exp-group" aria-label="${esc(heading)}">` +
+        `<h3 class="exp-group-title">${esc(heading)} ` +
+        `<span class="badge">${items.length} experiment${items.length === 1 ? "" : "s"}</span></h3>` +
+        `<div class="grid">${items.map((e) => cardHtml(e, idx++, animClass)).join("")}</div>` +
+        `</section>`;
+    }
+    modules.forEach((m) => {
+      const items = groups[String(m.id)];
+      if (items && items.length) {
+        renderGroup("Module " + pad2(m.id) + " · " + m.title, items);
+      }
+    });
+    const otherItems = list.filter((e) =>
+      e.moduleId == null || e.moduleId === "" || !known[String(e.moduleId)]);
+    if (otherItems.length) renderGroup("Other experiments", otherItems);
+    return html;
+  }
+
   let firstRender = true;
   function render() {
+    if (!subjectId) return; /* gate is showing instead */
     const query = input.value;
     const list = filterExperiments(query);
     const total = getAllExperiments(subjectId).length;
     const animClass = firstRender ? "" : "pop";
     firstRender = false;
 
-    grid.innerHTML = list.map((e, i) => cardHtml(e, i, animClass)).join("");
+    grid.innerHTML = groupedHtml(list, animClass);
     empty.hidden = list.length > 0;
     clearBtn.hidden = !query;
     countEl.textContent = query.trim()
@@ -95,7 +155,8 @@
     if (!btn) return;
     const id = btn.dataset.remove;
     if (!confirm("Remove experiment " + id + " from this browser?")) return;
-    saveCustom(loadCustom().filter((c) => pad2(Number(c.id)) !== id));
+    const ok = window.MBUData && window.MBUData.removeCustomExperiment(id, subjectId);
+    if (!ok) { showToast("Could not remove the experiment (storage is full or blocked)."); return; }
     render();
     showToast("Experiment removed");
   });
@@ -106,7 +167,21 @@
   const errorEl = $("#formError");
   let lastFocus = null;
 
+  function fillModuleOptions() {
+    const sel = $("#fModule");
+    if (!sel) return;
+    const mods = (typeof getModules === "function") ? getModules(subjectId) : [];
+    if (!mods.length) {
+      sel.innerHTML = '<option value="">No modules in this subject yet</option>';
+      return;
+    }
+    sel.innerHTML = mods.map((m) =>
+      `<option value="${esc(m.id)}">Module ${pad2(m.id)} · ${esc(m.title)}</option>`
+    ).join("");
+  }
+
   function openModal() {
+    fillModuleOptions();
     lastFocus = document.activeElement;
     backdrop.classList.add("open");
     backdrop.setAttribute("aria-hidden", "false");
@@ -157,9 +232,13 @@
     if (github && !validUrl(github)) return showError("The GitHub URL must start with http:// or https://");
     if (subNames.length > 7) return showError("Please enter at most 7 sub-experiment names.");
 
-    const list = loadCustom();
-    list.push({ id: pad2(num), name, description, youtube, github, subNames, subjectId: subjectId });
-    saveCustom(list);
+    const moduleSelect = $("#fModule");
+    const moduleId = (!moduleSelect || moduleSelect.value === "") ? "" : Number(moduleSelect.value);
+
+    const ok = window.MBUData && window.MBUData.addCustomExperiment({
+      id: pad2(num), moduleId, name, description, youtube, github, subNames, subjectId: subjectId
+    });
+    if (!ok) return showError("Could not save: the browser storage is full or blocked, or this number is already used.");
 
     form.reset();
     closeModal();
@@ -172,6 +251,7 @@
 
   /* ---------- Subject indicator + switcher in the page hero ---------- */
   (function mountHero() {
+    if (!subjectId) return; /* gate first - switcher appears once chosen */
     const hero = document.querySelector(".page-hero");
     if (!hero) return;
     const holder = document.createElement("div");
@@ -179,9 +259,9 @@
     holder.id = "subjectHolder";
     hero.appendChild(holder);
     const eyebrow = hero.querySelector(".exp-tag");
-    if (eyebrow && subjectLabel) eyebrow.textContent = "DATA SCIENCE LABORATORY";
+    if (eyebrow && subjectLabel) eyebrow.textContent = "DIGITAL LIBRARY";
     mountSubjectSwitcher(holder, { href: "experiments.html", id: "subjectSwitcher" });
   })();
 
-  render();
+  if (!applyGate()) render();
 })();

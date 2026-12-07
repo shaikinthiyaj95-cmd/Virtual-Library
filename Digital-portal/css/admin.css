@@ -31,7 +31,8 @@ body:not(.adm-on) .adm-entry {
   display: none !important;
 }
 
-/* Password-less mode: the ✎ Edit button is shown to everyone. */
+/* The ✎ Edit button is always visible in the top bar (admin.js adds
+   the visible class); ?edit=1 / ?admin=1 and Ctrl+Shift+E also work. */
 body:not(.adm-on) .adm-entry.adm-entry-visible {
   display: inline-flex !important;
 }
@@ -72,6 +73,12 @@ body.adm-on .adm-entry {
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--primary);
+  white-space: nowrap;
+}
+
+.adm-toolbar .adm-note {
+  font-size: 0.72rem;
+  color: var(--muted, #6b7280);
   white-space: nowrap;
 }
 

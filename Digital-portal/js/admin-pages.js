@@ -390,7 +390,7 @@
         bar.appendChild(barBtn("+ Upload file", "Upload a file as module material", () => {
           pickFile().then((file) => {
             if (!file) return;
-            if (!window.MBUFiles) { window.MBUAdmin.toast("Uploads need the local server (http://)."); return; }
+            if (!window.MBUFiles) { window.MBUAdmin.toast("Uploads are unavailable: this browser blocked IndexedDB."); return; }
             window.MBUFiles.put(file).then((rec) => {
               updateMod((list2) => {
                 const c = list2.find((x) => Number(x.id) === Number(cfg.id));
@@ -496,7 +496,7 @@
       if (card.dataset.admCard) return;
       const id = card.dataset.id;
       const cfg = findExpCfg(id);
-      if (!cfg) return; /* custom experiments keep their existing Remove button */
+      if (!cfg) return; /* nothing to edit if the config disappeared */
       card.dataset.admCard = "1";
       const row = document.createElement("div");
       row.className = "adm-actions adm-ui";
@@ -527,13 +527,30 @@
   function editExperimentCard(id, card) {
     const cfg = findExpCfg(id);
     if (!cfg) return;
+    const subjectModules = modConfigs()
+      .filter((m) => String(m.subjectId) === String(cfg.subjectId));
+    const moduleHint = subjectModules.length
+      ? subjectModules.map((m) => pad2(m.id) + " " + m.title).join(" · ")
+      : "No modules in this subject yet";
     window.MBUAdmin.prompt("Edit experiment " + pad2(Number(id)), [
       { key: "name", label: "Experiment name", value: cfg.name, required: true },
       { key: "description", label: "Short description", type: "textarea", value: cfg.description },
       { key: "topic", label: "Topic / keywords", value: cfg.topic },
-      { key: "tools", label: "Tools (comma separated)", value: (cfg.tools || []).join(", ") }
+      { key: "tools", label: "Tools (comma separated)", value: (cfg.tools || []).join(", ") },
+      { key: "moduleId", label: "Module number for this experiment",
+        value: cfg.moduleId == null ? "" : String(cfg.moduleId),
+        placeholder: moduleHint + " (blank = no module)" }
     ]).then((vals) => {
       if (!vals) return;
+      const rawModule = String(vals.moduleId || "").trim();
+      let moduleOk = true;
+      let newModuleId = "";
+      if (rawModule !== "") {
+        const n = Number(rawModule);
+        moduleOk = Number.isInteger(n) &&
+          subjectModules.some((m) => Number(m.id) === n);
+        newModuleId = moduleOk ? n : (cfg.moduleId == null ? "" : cfg.moduleId);
+      }
       updateExp((list) => {
         const c = list.find((x) => Number(x.id) === Number(id));
         if (!c) return;
@@ -541,12 +558,15 @@
         c.description = vals.description;
         c.topic = vals.topic;
         c.tools = vals.tools.split(",").map((t) => t.trim()).filter(Boolean);
+        c.moduleId = newModuleId;
       });
       const h3 = card.querySelector("h3");
       const desc = card.querySelector("p.desc");
       if (h3) h3.textContent = findExpCfg(id).name;
       if (desc) desc.textContent = findExpCfg(id).description;
-      window.MBUAdmin.toast("\u2713 Experiment details saved");
+      window.MBUAdmin.toast(moduleOk
+        ? "\u2713 Experiment details saved"
+        : "Saved — but module \"" + rawModule + "\" is not in this subject, so the experiment kept its module.");
     });
   }
 
@@ -758,7 +778,7 @@
       bar.appendChild(barBtn("+ Upload file", "Upload a file for this experiment", () => {
         pickFile().then((file) => {
           if (!file) return;
-          if (!window.MBUFiles) { window.MBUAdmin.toast("Uploads need the local server (http://)."); return; }
+          if (!window.MBUFiles) { window.MBUAdmin.toast("Uploads are unavailable: this browser blocked IndexedDB."); return; }
           window.MBUFiles.put(file).then((rec) => {
             updateExp((list2) => {
               const c = list2.find((x) => Number(x.id) === Number(id));
@@ -907,7 +927,7 @@
       bar.appendChild(barBtn("+ Upload file", "Upload a file for this sub-experiment", () => {
         pickFile().then((file) => {
           if (!file) return;
-          if (!window.MBUFiles) { window.MBUAdmin.toast("Uploads need the local server (http://)."); return; }
+          if (!window.MBUFiles) { window.MBUAdmin.toast("Uploads are unavailable: this browser blocked IndexedDB."); return; }
           window.MBUFiles.put(file).then((rec) => {
             updateSubFiles(expId, idx, (arr) => arr.push({
               name: rec.name, type: extOf(rec.name), url: rec.url,
@@ -1214,6 +1234,13 @@
   }
 
   function addModule() {
+    /* Every subject has at most 5 modules. */
+    const sid0 = currentSubjectId();
+    const subjectModuleCount = modConfigs().filter((c) => c.subjectId === sid0).length;
+    if (subjectModuleCount >= 5) {
+      window.MBUAdmin.toast("This subject already has 5 modules — the maximum per subject. Delete a module first.");
+      return;
+    }
     window.MBUAdmin.prompt("Add module", [
       { key: "title", label: "Module title", required: true, placeholder: "Data Visualisation" },
       { key: "summary", label: "One-line summary", type: "textarea", required: true,
@@ -1468,7 +1495,7 @@
       bar.appendChild(barBtn("+ Upload / Replace PDF", "Upload a PDF (or pick another file)", () => {
         pickFile(".pdf").then((file) => {
           if (!file) return;
-          if (!window.MBUFiles) { window.MBUAdmin.toast("Uploads need the local server (http://)."); return; }
+          if (!window.MBUFiles) { window.MBUAdmin.toast("Uploads are unavailable: this browser blocked IndexedDB."); return; }
           window.MBUFiles.put(file).then((rec) => {
             updateMod((list) => {
               const c = list.find((x) => Number(x.id) === Number(id));
@@ -1728,11 +1755,8 @@
   function subjectCounts(sid) {
     const mods = allModConfigs().filter((c) => c.subjectId === sid).length;
     const exps = allExpConfigs().filter((c) => c.subjectId === sid);
-    const custom = (typeof window.loadCustom === "function" ? window.loadCustom() : [])
-      .filter((c) => (c.subjectId || "") === sid);
-    const subs = exps.reduce((n, e) => n + (Array.isArray(e.subs) ? e.subs.length : 0), 0) +
-      custom.reduce((n, e) => n + (Array.isArray(e.subNames) ? e.subNames.length : 0), 0);
-    return { modules: mods, experiments: exps.length + custom.length, subs: subs };
+    const subs = exps.reduce((n, e) => n + (Array.isArray(e.subs) ? e.subs.length : 0), 0);
+    return { modules: mods, experiments: exps.length, subs: subs };
   }
 
   function addSubject() {
@@ -1814,9 +1838,6 @@
         const i = subs.findIndex((x) => x.id === id);
         if (i >= 0) subs.splice(i, 1);
       });
-      if (typeof window.loadCustom === "function" && typeof window.saveCustom === "function") {
-        window.saveCustom(window.loadCustom().filter((c) => (c.subjectId || "") !== id));
-      }
       if (window.resolveSubjectId() === id) {
         const remaining = window.getSubjects();
         if (remaining.length) window.setSelectedSubject(remaining[0].id);

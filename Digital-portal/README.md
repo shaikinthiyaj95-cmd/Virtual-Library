@@ -1,8 +1,8 @@
-# Mohan Babu University – Data Science Laboratory Portal
+# Digital Library – Data Science Learning Portal
 
 A medium-level experiment portal built with **plain HTML, CSS and JavaScript** (no frameworks, no server, no build tools, no environment variables).
 
-The portal is organised into **subjects** — each subject owns its own modules, learning materials and experiments — and ships as one built-in subject, **Data Science**. See [Subjects](#subjects-subject-management-system) to add or switch subjects.
+The portal is organised into **subjects** — each subject owns its own modules, learning materials and experiments — and ships with two built-in subjects, **Data Science** and **Cloud Computing**. See [Subjects](#subjects-subject-management-system) to add or switch subjects.
 
 ## Run it
 
@@ -18,13 +18,16 @@ All navigation uses plain `.html` files with query parameters (no router).
 
 | Page | URL |
 |---|---|
-| Dashboard (student ID card + learning-suggestion tiles) | `index.html` |
+| Home (student ID card + learning-suggestion tiles) | `dashboard.html` |
+| Dashboard (landing page: welcome, library-wide stats, featured experiments, your journey counts, embedded resources) | `index.html` |
 | Subjects (Subject Management System: add/select/edit/delete) | `subjects.html` |
-| Experiments (search, experiment cards, **+ Add Experiment**) | `experiments.html` |
+| Experiments (asks you to select a subject first; experiments grouped by module, **+ Add Experiment**) | `experiments.html` |
+| Hackathon (empty by default; Edit Mode → **＋ Add hackathon** records a hackathon project) | `hackathon.html` |
 | Projects (empty by default; Edit Mode → **＋ Add project** uploads a whole project folder) | `projects.html` |
-| Resources (documentation links) | `resources.html` |
+| Skills (empty by default; **Learned** and **To be learned** lists managed in Edit Mode) | `skills.html` |
+| Career (empty by default; user-created career options managed in Edit Mode) | `career.html` |
 | Student profile (ID card + LinkedIn/GitHub/social links) | `profile.html` (or click the avatar at the top right of any page) |
-| Modules list | `modules.html` |
+| Modules (max 5 per subject; not in the sidebar — opens when a subject is selected, listing that subject's experiments under each module) | `modules.html` |
 | Module details (study material + PDF) | `module.html?id=1` … `module.html?id=5` |
 | Experiment overview (+ files + Code Lab) | `experiment.html?id=06` |
 | Sub-experiment (opened from an experiment's **Sub Experiments** panel — no separate sidebar item; includes its own **Online Code Lab**) | `subexperiment.html?experiment=06&sub=6A` |
@@ -72,12 +75,15 @@ their numbers, names and results match those notebooks.
 ## Folder structure
 
 ```
-mbu-portal/
-├── index.html            Dashboard (hero stats, ID card, learning suggestions)
+Digital-portal/
+├── dashboard.html        Home (student ID card, hero stats, learning suggestions)
+├── index.html            Dashboard landing page (welcome, stats, featured experiments, journey counts, embedded resources)
 ├── subjects.html         Subjects list (Subject Management System)
 ├── experiments.html      Experiments page (search, cards, + Add Experiment modal)
+├── hackathon.html        Hackathon page (empty by default; Edit Mode adds hackathon projects)
 ├── projects.html         Projects page (empty by default; Edit Mode uploads a project folder)
-├── resources.html        Resources page (documentation links)
+├── skills.html           Skills page (Learned + To be learned; empty by default)
+├── career.html           Career page (user-created career options; empty by default)
 ├── profile.html          Student profile page (ID card + social links)
 ├── modules.html          Modules list (5 modules)
 ├── module.html           Module details + PDF viewer (module.html?id=1)
@@ -87,13 +93,18 @@ mbu-portal/
 ├── css/admin.css         Edit Mode + PDF Book-view styles (purely additive)
 ├── js/
 │   ├── data.js           ALL experiment + module content, student profile, social links, learning suggestions, file metadata
-│   ├── data-store.js     Persistence layer: merges saved edits with defaults, saves/loads `mbu-portal-data-v1`, export/import/reset
+│   ├── data-store.js     Persistence layer: merges saved edits with defaults, saves/loads `mbu-portal-data-v1`, migration, reset
+│   ├── zip.js            Tiny dependency-free ZIP writer/reader used by Export / Import
+│   ├── transfer.js       Export / Import a bundle (portal.json + uploaded file bytes)
 │   ├── common.js         Theme, sidebar, localStorage, subject selection + helpers ($, esc, pad2, …)
 │   ├── subjects.js       Subjects page: cards with module/experiment counts, select/open
-│   ├── index.js          Dashboard: ID card, hero stats, learning-suggestion tiles
+│   ├── index.js          Home page: ID card, hero stats, learning-suggestion tiles
+│   ├── home.js           Dashboard page: welcome stats, journey counts, featured experiments, subject tiles
 │   ├── experiments.js    Experiments page: search, cards, Add Experiment modal
 │   ├── projects.js       Projects page: renders stored projects; Edit Mode add/edit/replace-folder/delete
-│   ├── resources.js      Resources page: common behaviour only (tiles are static HTML)
+│   ├── hackathons.js     Hackathon page: renders stored entries; Edit Mode add/edit/delete
+│   ├── skills.js         Skills page: Learned / To be learned lists; Edit Mode add/edit/delete/move
+│   ├── careers.js        Career page: user-created career options; Edit Mode add/edit/delete
 │   ├── profile.js        Profile page: ID card + social-link buttons
 │   ├── modules.js        Modules list page
 │   ├── module.js         Module details page (+ missing-PDF handling)
@@ -106,7 +117,7 @@ mbu-portal/
 │   ├── datasets.js       Genuine seaborn example datasets embedded for offline `sns.load_dataset` (generated by tools/build_datasets.py)
 │   ├── pylab.js          Pyodide manager (worker + fallback, timeouts, packages, dataset seeding)
 │   ├── pyworker.js       Sandbox Web Worker that runs student programs (seeds bundled datasets)
-│   ├── admin.js          Edit Mode engine: entry/toolbar, dialogs, inline Save/Cancel editors (password gate kept but currently off)
+│   ├── admin.js          Edit Mode engine: entry/toolbar, dialogs, inline Save/Cancel editors (local authoring; ?edit=1)
 │   ├── admin-pages.js    Per-page Edit Mode controls (subjects, experiments, sub-experiments, modules, materials)
 │   ├── file-store.js     Uploads stored in IndexedDB (`mbu-portal-files`), `mbu-blob:` URLs
 │   └── pdf-book.js       PDF Book/flip view overlay + [Normal View | Book View] toggle
@@ -145,11 +156,14 @@ mbu-portal/
 
 The portal is organised into **subjects**. Each subject owns its own **modules**, **learning materials** and **experiments** (with their sub-experiments); nothing is shared between subjects. The built-in content ships as one subject — **Data Science** — so the site looks and behaves exactly as before until you add more.
 
+**Cloud Computing (22IT102003)** is built in from the downloaded course handout (`CC_CHO-SBosubabu`): the handout's 5 modules (the per-subject maximum), 12 experiments taken from its experiential-learning list and split into those modules, and the downloaded course material linked as study material on every module (`assets/pdfs/cloud-computing-course-material.pdf`; handout copy in `assets/files/cloud-computing-course-handout.doc`). Browsers with older saved data gain the subject automatically through the content-version upgrade (v3) without losing edits.
+
 - **Subjects page** (`subjects.html`, sidebar **Subjects**) — a card per subject showing its **module** and **experiment** counts. Cards match the existing module/experiment card style, and the currently selected subject is highlighted.
 - **Selecting a subject** — click **Open** on a card (or the **Subject** switcher shown at the top of the Modules, Experiments and detail pages). The choice is remembered and carried through every link, so navigation stays inside the selected subject.
 - **Persistence** — the selected subject id is stored in the URL (`?subject=<id>`) *and* in `localStorage["mbu-selected-subject"]`. A direct refresh, a shared link (`modules.html?subject=<id>`), or returning later all load the correct subject. An unknown/deleted id falls back to the first subject instead of erroring.
 - **Adding / editing / deleting** — all subject CRUD lives in **Edit Mode** (see below): **+ Add subject** (name + optional description), **✎ edit**, **delete** with a confirmation that spells out the cascade. Duplicate names are rejected. Deleting a subject removes its modules, experiments and custom experiments together — no orphaned records — and the **last remaining subject cannot be deleted**.
 - **Auto-association** — a module or experiment created while a subject is selected is automatically tagged with that subject's id; sub-experiments are tagged to their parent experiment. A subject's modules are numbered from `1` and its experiments from `01` **independently** of other subjects, and an experiment created on a module page is linked to that module.
+- **Daily notes** — every module page has a **Daily Notes** section: dated notes tied to the topic covered that day (picked from the module's own topics), added/edited/deleted in Edit Mode and stored on the module (`dailyNotes`), A note can also carry an uploaded scanned-notes PDF/document (stored in IndexedDB like other uploads, opened with the shared file viewer), so they travel with Export/Import.
 - Every add/edit/delete/reorder/switch re-renders the page immediately (no manual reload), and invalid ids show the usual friendly “not found” page.
 
 ### Data model
@@ -166,22 +180,22 @@ The model is layered **additively** over the existing store: `mbu-portal-data-v1
 
 ## Edit Mode (Admin)
 
-A built-in **Edit Mode** layer lets you edit the portal's content in place — no code, no backend. Everything you change is saved in this browser (`localStorage`) and re-applied over the built-in content on every visit.
+A built-in **Edit Mode** layer lets you edit the portal's content in place — no code, no backend. Everything you change is saved in this browser (`localStorage` + IndexedDB for uploaded bytes) and re-applied over the built-in content on every visit. **This is a local authoring tool, not authentication:** edits are not shared with other visitors, and anyone with access to this browser profile can edit the content.
 
 **Entering Edit Mode**
 
-> **Note (temporary):** Edit Mode is currently **password-less and open to everyone** — the ✎ button is shown in the top bar and no password is asked. This is controlled by two switches at the top of `js/admin.js`: `REQUIRE_PASSWORD` (set `true` to restore the password gate) and `SHOW_ENTRY_ALWAYS` (set `false` to hide the ✎ button from visitors again). All password code is still present for when you re-enable it.
+> **Visibility:** the ✎ button is always visible in the top bar, so anyone can start editing. **Ctrl + Shift + E** also toggles Edit Mode, and appending **`?edit=1`** (or the older **`?admin=1`**) to a page URL turns it on for that tab; the mode stays on while you navigate between pages.
 
 | Situation | What happens |
 |---|---|
-| **Every time** | Click the **✎** button in the top bar, press **Ctrl + Shift + E** anywhere, or append **`?admin=1`** to a page URL (e.g. `experiment.html?id=01&admin=1`) — Edit Mode turns on immediately. |
+| **Every time** | Click the **✎** button in the top bar, press **Ctrl + Shift + E** anywhere, or append **`?edit=1`** (or `?admin=1`) to a page URL. Edit Mode turns on immediately. |
 | **Leaving** | **Ctrl + Shift + E** again, the **Exit** button in the floating toolbar, or the ✎ button in the top bar. |
 
-When `REQUIRE_PASSWORD` is set back to `true`, first-time users get a **Create admin password** dialog (choose your own, min 4 characters, saved in `localStorage["mbu-admin-pass"]`), returning users sign in with it, and the **Password** button appears in the toolbar to change it.
+The optional password gate in `js/admin.js` (`REQUIRE_PASSWORD`) stores its password in `localStorage` in plain text, so it only deters casual clicks — it is not a security boundary. Keep it off unless you understand that limitation.
 
 **What you can do while it is on**
 
-- A floating **Edit Mode toolbar** appears (badge + **Export** / **Import** / **Reset all** / **Exit**; a **Password** button appears too when the password gate is enabled). Export downloads a `mbu-portal-data.json` backup; Import restores one; Reset all asks for confirmation, then returns every edit to the built-in defaults.
+- A floating **Edit Mode toolbar** appears (badge + **Export** / **Import** / **Reset all** / **Exit**) and notes that changes are saved in this browser. **Export** downloads a `.zip` bundle containing `portal.json` **and the uploaded file bytes**; **Import** restores that bundle or an older JSON-only export; **Reset all** asks for confirmation, then returns every edit to the built-in defaults.
 - **Subjects page** – add a subject (name + optional description), **edit** it, or **delete** it (the confirmation explains that its modules, experiments and sub-experiments are removed too; the last subject cannot be deleted). Duplicate names are refused. A module/experiment added while a subject is selected is tagged to that subject automatically.
 - **Dashboard** – edit the student **ID card** (name, photo, roll number, branch, faculty, degree, subject code) and the **Suggestions to learn** tiles (one tile per line: `icon | Platform | URL | note`).
 - **Profile page** – edit the same ID-card details and the **Connect** links (LinkedIn, GitHub, Instagram, X, YouTube, email, website — clear a field to hide that tile).
@@ -191,7 +205,7 @@ When `REQUIRE_PASSWORD` is set back to `true`, first-time users get a **Create a
 - **Modules pages** – add/edit/delete/reorder modules (each new module belongs to the subject you are viewing); on a module page edit the title/overview/topics/concepts/notes/resources/diagrams, **replace the PDF** (upload or URL, or remove it) and manage **materials** (add a link or upload a PDF/PPT/PPTX/DOC/… , edit, reorder with ↑/↓, remove — each remove asks for confirmation).
 - Every delete is guarded by a confirmation dialog (*Cancel* / *Delete*); nothing is removed by a single stray click.
 
-**Storage** – edits live under the existing key `mbu-portal-data-v1` (`subjects` + `experimentConfigs` + `moduleConfigs`); uploaded files live in IndexedDB `mbu-portal-files` and are referenced as `mbu-blob:<id>` URLs. The Edit Mode *session* itself (so the toolbar survives navigation) is kept in `sessionStorage` for the tab only. The currently selected subject is kept in `localStorage["mbu-selected-subject"]` and in each page's `?subject=<id>` query parameter.
+**Storage** – edits live under the existing key `mbu-portal-data-v1` (`subjects` + `experimentConfigs` + `moduleConfigs` + `projects`); uploaded files live in IndexedDB `mbu-portal-files` and are referenced as `mbu-blob:<id>` URLs. The Edit Mode *session* itself (so the toolbar survives navigation) is kept in `sessionStorage` for the tab only. The currently selected subject is kept in `localStorage["mbu-selected-subject"]` and in each page's `?subject=<id>` query parameter. A failed `localStorage` write (quota / private mode / blocked storage) is reported with a toast and the in-memory state is left unchanged.
 
 ## PDF viewer — Normal / Book view
 
@@ -227,10 +241,10 @@ Other file types (PPT/PPTX, DOC, images, ZIP, notebooks, …) keep their existin
 ## Push to GitHub
 
 ```bash
-cd mbu-portal
+cd Digital-portal
 git init
 git add .
-git commit -m "Add Data Science Lab portal"
+git commit -m "Add Digital Library portal"
 git branch -M main
 git remote add origin https://github.com/<your-username>/<repo-name>.git
 git push -u origin main
@@ -238,10 +252,34 @@ git push -u origin main
 
 To host it free: repository **Settings → Pages → Deploy from branch → main / root**.
 
+## Skills and Career
+
+`skills.html` sits just above **Profile** in the sidebar and tracks two
+lists — **Learned** and **To be learned** — both empty by default. In
+Edit Mode you can add/edit/delete skills in either list (name, category,
+level or priority/target, an optional link, notes), and a to-learn entry
+can be moved to **Learned** with its ✓ button once you know it. Directly
+below it, `career.html` collects the **career options you create
+yourself**: title, what the role does, skills needed, a step-by-step
+roadmap, outlook notes and an optional link. Both pages store entries in
+`mbu-portal-data-v1` (`skills` / `careers`), so they travel with the
+normal **Export / Import / Reset all** controls.
+
+## Hackathon
+
+`hackathon.html` sits in the sidebar just before **Projects** and starts
+**empty**. In Edit Mode (`?edit=1` or `Ctrl+Shift+E`), **＋ Add hackathon**
+records an entry — project name, event, date, venue/mode, team, tech
+stack, outcome, an optional project/GitHub link, and what you built.
+Each card can be edited or deleted from Edit Mode, and a safe link
+(`https://…`) gets a “View project” button for normal visitors. Entries
+live under the `hackathons` key in `mbu-portal-data-v1`, so they are
+included in the normal **Export / Import / Reset all** controls.
+
 ## Projects (upload a whole project folder)
 
 `projects.html` starts **empty** — the portal ships with no sample projects.
-Projects are added in **Edit Mode** (✎ in the top bar, or `Ctrl+Shift+E`):
+Projects are added in **Edit Mode** (**`?edit=1`** or `Ctrl+Shift+E`):
 
 - **＋ Add project** — opens the OS folder picker (`<input webkitdirectory>`),
   reads the **entire folder** including sub-folders, then asks for the project
@@ -253,14 +291,16 @@ Projects are added in **Edit Mode** (✎ in the top bar, or `Ctrl+Shift+E`):
   can browse the file list.
 
 Storage reuses the existing `MBUData` store (`projects` key in
-`mbu-portal-data-v1`), so projects are included in the normal **Export /
-Import / Reset all** controls — no new persistence system was introduced.
+`mbu-portal-data-v1`) for the path / size / id metadata, so projects are
+included in the normal **Export / Import / Reset all** controls.
 
-Because everything lives in `localStorage`, inline file text is capped to stay
-inside the browser quota: text-like files up to 180 KB each and 3 MB per
-project are stored for offline reading; binary or larger files are still listed
-with their name and size but keep no content. A toast reports how many files
-were listed by name only.
+The file **bytes** are kept in IndexedDB (`mbu-portal-files`) rather than
+localStorage, so a real project folder does not hit the ~5 MB quota. Files up
+to 8 MB each and 40 MB per project are stored and can be opened from the card;
+anything larger is still listed with its name and size but keeps no content.
+A toast reports how many files were listed by name only. Older versions stored
+text files inline — that text is migrated into IndexedDB automatically on the
+first visit.
 
 ## Theme / color palette
 
@@ -287,14 +327,15 @@ editor chrome (borders, toolbar, output panels) uses the warm espresso tones.
 ## Notes
 
 - **Storage (all per browser, no server):**
-  - `localStorage["mbu-portal-data-v1"]` – the merged content state: `contentVersion` + `subjects` + `experimentConfigs` + `moduleConfigs` + `projects` (Edit Mode edits, “+ Add Experiment”, subjects, everything). Remove this key (or use **Reset all** in Edit Mode) to return to the built-in content.
+  - `localStorage["mbu-portal-data-v1"]` – the merged content state: `contentVersion` + `subjects` + `experimentConfigs` + `moduleConfigs` + `projects` + `hackathons` + `skills` + `careers` (Edit Mode edits, "+ Add Experiment", subjects, everything). Remove this key (or use **Reset all** in Edit Mode) to return to the built-in content.
   - **New built-in content vs saved edits:** `js/data-store.js` defines `CONTENT_VERSION` (currently `2`). Bump it whenever built-in experiments or modules are added. On the next page load an older saved snapshot is automatically given the built-in entries it does not contain — saved names/edits are kept — and is then stamped with the current version, so experiments deleted afterwards stay deleted. This is why experiments 07–10 show up in browsers that had already saved data; **Reset all** is not required.
   - `localStorage["mbu-selected-subject"]` – the id of the currently selected subject (also carried per link/page as `?subject=<id>`); used to restore the selection on your next visit.
-  - `localStorage["mbu-theme"]`, `localStorage["mbu-custom-experiments"]` – dark/light choice and the original “+ Add Experiment” list (unchanged).
-  - `IndexedDB["mbu-portal-files"]` – files uploaded through Edit Mode (materials / experiment files / module PDFs), referenced as `mbu-blob:<id>`.
-  - `localStorage["mbu-admin-pass"]` – the admin password (only used when the password gate is enabled; currently Edit Mode is password-less, so this is unused).
+  - `localStorage["mbu-theme"]` – dark/light choice. The legacy `localStorage["mbu-custom-experiments"]` list is migrated once into `mbu-portal-data-v1` and then removed.
+  - `localStorage["mbu-sidebar-hidden"]` – "1" when the sidebar is hidden on desktop via the top-bar ⇤/⇥ toggle (applied before first paint on every page); cleared back to shown when toggled again.
+  - `IndexedDB["mbu-portal-files"]` – every uploaded file (materials / experiment files / module PDFs / project bytes), referenced as `mbu-blob:<id>`.
+  - `localStorage["mbu-admin-pass"]` – the optional plain-text admin password (only used when the password gate is enabled; it is not a security boundary).
   - `sessionStorage["mbu-admin-session"]` – keeps Edit Mode on while you move between pages; cleared when the tab closes or you press Exit.
-  - **Export / Import** in the Edit Mode toolbar moves all of this between browsers as one `mbu-portal-data.json` file.
+  - **Export / Import** in the Edit Mode toolbar moves all of this between browsers as one `.zip` bundle (`portal.json` + `files/<id>`), so uploaded bytes travel too. Older JSON-only exports still import.
 - **Imported notebooks:** the lab record's Jupyter notebooks were imported into `assets/files/imported/` and linked automatically — as materials on experiments 01–04 and 07–10 and as sub-experiment tabs (e.g. `subexperiment.html?experiment=04&sub=4N`). To re-import after changing the notebooks, run `python import_notebooks.py` from the project root (`MBU-DS-pro/`; needs the `nbformat` package). The experiments 07–10 notebooks and the experiment 08 HTML/CSV dataset files were copied in directly and are documented in the **Experiments** table above.
 - The Seaborn example datasets are **bundled with the site** (`assets/datasets/` + `js/datasets.js`), so `sns.load_dataset("tips"/"iris"/"penguins"/"titanic")` and the other bundled names work with **no internet at execution time**. Refreshing them (`python tools/build_datasets.py`) does need internet.
 - Internet is only needed for: the CDNs (CodeMirror + plotly.js on cdnjs/plot.ly, Pyodide on jsdelivr, **pdf.js 3.11.174 on cdnjs — only when you use the PDF Book view**, vega/vega-lite/vega-embed on jsdelivr for altair, `@bokeh/bokehjs@3.6.3` on jsdelivr for bokeh), PyPI wheels (`seaborn`, `openpyxl`, `plotly`), non-bundled `sns.load_dataset` names and Judge0 — the pages, styles, content, PDFs and the bundled datasets are all local.

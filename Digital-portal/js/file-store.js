@@ -52,13 +52,16 @@ window.MBUFiles = (function () {
     }));
   }
 
-  /* Store a File/Blob; returns the metadata record with its id/url. */
-  function put(file) {
+  /* Store a File/Blob; returns the metadata record with its id/url.
+     `meta` can override the stored name/type (used when importing bytes
+     that are no longer a File). */
+  function put(file, meta) {
+    const info = meta || {};
     const id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const record = {
       blob: file,
-      name: file.name || "file",
-      type: file.type || "",
+      name: info.name || file.name || "file",
+      type: info.type || file.type || "",
       size: file.size || 0,
       at: Date.now()
     };
@@ -66,8 +69,30 @@ window.MBUFiles = (function () {
       id: id,
       url: PREFIX + id,
       name: record.name,
-      size: record.size
+      size: record.size,
+      type: record.type
     }));
+  }
+
+  /* Store raw bytes (used by the project folder reader and the bundle
+     import) under a readable name, so export/import can round-trip them. */
+  function putData(data, name, type) {
+    const blob = (data instanceof Blob) ? data : new Blob([data], { type: type || "" });
+    return put(blob, { name: name || "file", type: type || blob.type || "" });
+  }
+
+  /* Remove several uploads in one transaction. */
+  function removeMany(ids) {
+    const list = (ids || []).filter(Boolean);
+    if (!list.length) return Promise.resolve();
+    return tx("readwrite", (store) => {
+      list.forEach((id) => store.delete(id));
+      return null;
+    }).catch(() => {});
+  }
+
+  function clear() {
+    return tx("readwrite", (store) => store.clear()).catch(() => {});
   }
 
   function get(id) {
@@ -135,8 +160,11 @@ window.MBUFiles = (function () {
 
   return {
     put,
+    putData,
     get,
     remove,
+    removeMany,
+    clear,
     resolve,
     hydrate,
     isBlobUrl,

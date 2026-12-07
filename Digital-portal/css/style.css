@@ -1,75 +1,76 @@
 /* =====================================================================
-   style.css  -  Mohan Babu University Data Science Laboratory Portal
+   style.css  -  Digital Library - Data Science Learning Portal
    Sections: variables, base, layout, hero, search, cards, modal,
    detail pages, code, animations, responsive.
    ===================================================================== */
 
 :root {
-  /* Bright Terracotta + Sandal palette (ivory sandal, clay, espresso) */
-  --bg: #fdf2de;              /* primary background (bright sandal) */
-  --surface: #fffbf3;         /* main surface / cards (bright ivory) */
-  --surface-2: #fbe7c6;       /* secondary background (bright sand) */
-  --text: #432c1b;            /* main text (deep coffee) */
-  --text-2: #5e4229;          /* secondary text */
-  --muted: #7a5a38;           /* muted text */
-  --border: #f2d6a6;          /* borders / dividers (golden sand) */
-  --link: #b2491f;            /* links (terracotta ink) */
+  /* Deep Navy + Terracotta palette (thick navy background) */
+  --bg: #0a2249;              /* primary background (thick navy) */
+  --surface: #132c57;         /* main surface / cards (navy) */
+  --surface-2: #1b3a6e;       /* secondary background (lighter navy) */
+  --text: #f2f6ff;            /* main text (near-white blue) */
+  --text-2: #d7e3f8;          /* secondary text */
+  --muted: #a9bcdf;           /* muted text */
+  --border: #2e4f85;          /* borders / dividers (navy line) */
+  --link: #ffb27a;            /* links (light terracotta ink) */
   --primary: #bd4d24;         /* primary brand (terracotta) */
   --primary-hover: #a8431f;   /* primary hover */
   --primary-2: #e07a4a;       /* secondary accent (bright clay) */
-  --focus-ring: #c25228;      /* focus ring */
-  --glass: rgba(253, 242, 222, 0.82);
-  --shadow: 0 6px 24px rgba(67, 44, 27, 0.10);
-  --shadow-lg: 0 16px 40px rgba(67, 44, 27, 0.18);
-  --sidebar: #3a241a;         /* sidebar background (dark espresso) */
-  --sidebar-2: #4a3022;       /* sidebar secondary background */
-  --nav-text: #f6e3cc;        /* navigation text */
+  --focus-ring: #f09054;      /* focus ring */
+  --glass: rgba(10, 34, 73, 0.85);
+  --shadow: 0 6px 24px rgba(2, 6, 20, 0.35);
+  --shadow-lg: 0 16px 40px rgba(2, 6, 20, 0.5);
+  --sidebar: #061633;         /* sidebar background (deeper navy) */
+  --sidebar-2: #0d2350;       /* sidebar secondary background */
+  --nav-text: #dbe7fb;        /* navigation text */
   --nav-active-bg: #c25228;   /* active navigation background (terracotta) */
   --nav-active-text: #ffffff; /* active navigation text */
-  --nav-hover-bg: #4a3022;    /* navigation hover background */
-  --code-bg: #2e1f17;         /* code editor background (kept dark) */
-  --card: #fffbf3;            /* compiler / lab cards */
-  --card-bg: #fffbf3;
-  --disabled-bg: #f2d6a6;     /* disabled background */
-  --disabled-text: #9c8465;   /* disabled text */
-  --success: #2e7d32;
-  --success-bg: #e6f4e4;
-  --warning: #b4740a;
-  --warning-bg: #fbefd2;
-  --error: #c62828;
-  --error-bg: #fce7e4;
-  --info: #1565c0;
-  --info-bg: #e4f0fb;
+  --nav-hover-bg: #16305e;    /* navigation hover background */
+  --code-bg: #081a3a;         /* code editor background (kept dark) */
+  --card: #132c57;            /* compiler / lab cards */
+  --card-bg: #132c57;
+  --disabled-bg: #24406e;     /* disabled background */
+  --disabled-text: #8fa5c8;   /* disabled text */
+  --success: #7fd08a;
+  --success-bg: rgba(46, 125, 50, 0.25);
+  --warning: #f0c060;
+  --warning-bg: rgba(180, 116, 10, 0.25);
+  --error: #f08a7a;
+  --error-bg: rgba(198, 40, 40, 0.25);
+  --info: #8ab8e8;
+  --info-bg: rgba(21, 101, 192, 0.25);
   --radius: 18px;
 }
 
 [data-theme="dark"] {
-  --bg: #221610;
-  --surface: #2e1f17;
-  --surface-2: #3c2a1e;
-  --text: #fbefdd;
-  --text-2: #e6cfb2;
-  --muted: #c0a585;
-  --border: #4e382a;
-  --link: #f0b27a;
+  /* Midnight navy - a deeper cut of the same navy palette */
+  --bg: #040d21;
+  --surface: #0a1a36;
+  --surface-2: #10254a;
+  --text: #eef3ff;
+  --text-2: #c9d8f2;
+  --muted: #8fa5c8;
+  --border: #1e3a66;
+  --link: #ffb27a;
   --primary: #e0714a;
   --primary-hover: #ee8a66;
   --primary-2: #f0a878;
   --focus-ring: #f0a878;
-  --glass: rgba(34, 22, 16, 0.85);
-  --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.5);
-  --sidebar: #1a100b;
-  --sidebar-2: #221610;
-  --nav-text: #e6cfb2;
+  --glass: rgba(4, 13, 33, 0.88);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
+  --sidebar: #03091a;
+  --sidebar-2: #081630;
+  --nav-text: #c9d8f2;
   --nav-active-bg: #c25228;
   --nav-active-text: #ffffff;
-  --nav-hover-bg: #2e1f17;
-  --code-bg: #221610;
-  --card: #2e1f17;
-  --card-bg: #2e1f17;
-  --disabled-bg: #4e382a;
-  --disabled-text: #a98f72;
+  --nav-hover-bg: #0d2247;
+  --code-bg: #03091a;
+  --card: #0a1a36;
+  --card-bg: #0a1a36;
+  --disabled-bg: #1e3a66;
+  --disabled-text: #7d94bd;
   --success: #7fd08a;
   --success-bg: rgba(46, 125, 50, 0.22);
   --warning: #f0c060;
@@ -257,7 +258,7 @@ p {
 }
 
 .nav a:hover {
-  background: #4a3022;
+  background: var(--nav-hover-bg);
   color: #fff;
   transform: translateX(3px);
 }
@@ -273,6 +274,55 @@ p {
   font-size: 0.8rem;
   color: #f2d6a6;
   padding: 0 8px;
+}
+
+/* Current-subject block pinned in the sidebar (like its own page) */
+.sidebar-subject {
+  margin: 14px 12px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-subject-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f2d6a6;
+}
+
+.sidebar-subject-name {
+  display: block;
+  margin: 2px 0 8px;
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+.sidebar-subject-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-subject-links a {
+  color: var(--nav-text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+
+.sidebar-subject-links a:hover {
+  background: rgba(255, 255, 255, 0.10);
+  color: #fff;
+}
+
+.sidebar-subject-change {
+  font-size: 0.78rem !important;
+  opacity: 0.85;
 }
 
 .overlay {
@@ -295,6 +345,28 @@ p {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+/* Hide/show sidebar option (preference applied via .sidebar-hidden
+   on <html>; mobile keeps its hamburger overlay behaviour) */
+@media (min-width: 901px) {
+  .sidebar {
+    transition: transform 0.25s ease;
+  }
+
+  .sidebar-hidden .sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar-hidden .main {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .sidebar-toggle {
+    display: none !important;
+  }
 }
 
 .topbar {
@@ -430,7 +502,7 @@ body.leaving .page {
   padding: 38px;
   border-radius: 24px;
   color: #fff;
-  background: linear-gradient(135deg, #221610, #4a3022 55%, #4e382a);
+  background: linear-gradient(135deg, #081a3a, #16305e 55%, #1e3a66);
   background-size: 180% 180%;
   animation: drift 14s ease infinite alternate;
   box-shadow: var(--shadow-lg);
@@ -955,7 +1027,8 @@ body.leaving .page {
 }
 
 .field input,
-.field textarea {
+.field textarea,
+.field select {
   width: 100%;
   font: inherit;
   color: var(--text);
@@ -968,7 +1041,8 @@ body.leaving .page {
 }
 
 .field input:focus,
-.field textarea:focus {
+.field textarea:focus,
+.field select:focus {
   outline: 0;
   border-color: var(--primary);
   box-shadow: 0 0 0 4px rgba(67, 44, 27, 0.15);
@@ -1004,7 +1078,7 @@ body.leaving .page {
   border-radius: 24px;
   color: #fff;
   box-shadow: var(--shadow-lg);
-  background: linear-gradient(135deg, #221610, #4a3022 60%, #4e382a);
+  background: linear-gradient(135deg, #081a3a, #16305e 60%, #1e3a66);
   background-size: 180% 180%;
   animation: drift 14s ease infinite alternate;
 }
@@ -1871,7 +1945,7 @@ pre {
   }
 }
 /* ============================================================
-   MBU ONLINE CODE LAB
+   DIGITAL LIBRARY CODE LAB
    ============================================================ */
 
 .compiler-section {
@@ -2524,6 +2598,14 @@ pre {
 .bokeh-chart canvas {
     max-width: 100%;
     display: block;
+}
+
+.mbu-bokeh-frame {
+    display: block;
+    width: 100%;
+    height: 420px;
+    border: 0;
+    background: #fff;
 }
 
 
@@ -3347,6 +3429,113 @@ button.res-link {
     font-family: "Cascadia Code", Consolas, "Courier New", monospace;
     color: var(--text);
     overflow-wrap: anywhere;
+}
+
+.proj-file-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+.proj-file-link:hover,
+.proj-file-link:focus-visible {
+    color: var(--text);
+}
+
+.career-steps {
+    margin: 0.25rem 0 0;
+    padding-left: 1.3rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.career-steps li {
+    margin: 0.2rem 0;
+}
+
+/* Experiments grouped under their module */
+.exp-group {
+    grid-column: 1 / -1;
+    margin-bottom: 0.5rem;
+}
+
+.exp-group-title {
+    margin: 0 0 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    font-size: 1.05rem;
+}
+
+.module-exp-list {
+    margin: 0.25rem 0 0;
+    padding-left: 1.15rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.module-exp-list li {
+    margin: 0.2rem 0;
+}
+
+.module-exp-list a {
+    color: var(--primary);
+}
+
+/* Daily notes on the module page */
+.daily-note-date {
+    margin: 1rem 0 0.5rem;
+    font-size: 1rem;
+}
+
+.daily-note {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.7rem 0.9rem;
+    margin: 0 0 0.6rem;
+    background: var(--surface-2);
+}
+
+.daily-note-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+}
+
+.daily-note p {
+    margin: 0;
+    white-space: pre-line;
+}
+
+.daily-note-actions {
+    margin-left: auto;
+}
+
+.daily-note-form {
+    margin-top: 1rem;
+    border-top: 1px dashed var(--border);
+    padding-top: 1rem;
+}
+
+.daily-note-file {
+    margin-top: 0.45rem;
+}
+
+.dn-file-row {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 0.45rem;
 }
 
 .proj-file-meta {

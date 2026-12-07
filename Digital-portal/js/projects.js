@@ -7,10 +7,11 @@
    so projects travel with the normal Export / Import / Reset controls and
    nothing new is introduced into the persistence layer.
 
-   A folder is picked with <input webkitdirectory>.  Text-like files are
-   stored inline so the portal keeps working fully offline; binary or very
-   large files keep only their metadata, which keeps the page inside the
-   browser storage quota.
+   A folder is picked with <input webkitdirectory>.  File bytes are kept
+   in IndexedDB (js/file-store.js) so a real project folder does not fill
+   the ~5 MB localStorage quota; the snapshot only keeps path / size /
+   blob-id metadata.  Files above the per-file or per-project budget are
+   listed by name without their bytes.
    ===================================================================== */
 (function () {
   "use strict";
@@ -18,11 +19,11 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const esc = (v) => window.esc(String(v == null ? "" : v));
 
-  /* Storage guards - keep a folder of real code inside the localStorage quota. */
-  const MAX_TEXT_FILE = 180 * 1024;   /* per file */
-  const MAX_TEXT_TOTAL = 3 * 1024 * 1024; /* per project */
-  const TEXT_EXT = /\.(py|ipynb|txt|md|csv|tsv|json|js|mjs|cjs|ts|tsx|jsx|html|htm|css|scss|xml|yml|yaml|toml|ini|cfg|conf|sql|sh|bash|zsh|r|jl|java|c|cpp|h|hpp|cs|php|rb|go|rs|kt|swift|env|gitignore|dockerfile)$/i;
-  const TEXT_MIME = /^(text\/|application\/(json|xml|javascript|x-sh|x-httpd-php))/i;
+  /* Uploaded bytes live in IndexedDB (file-store.js); localStorage keeps
+     only the small project/file metadata.  This is what keeps a folder of
+     real code from filling the ~5 MB localStorage quota. */
+  const MAX_STORED_FILE = 8 * 1024 * 1024;    /* per file */
+  const MAX_STORED_TOTAL = 40 * 1024 * 1024;  /* per project */
 
   /* ---------------- storage helpers ---------------- */
   function readProjects() {
@@ -32,16 +33,7 @@
   }
   function writeProjects(list) {
     if (!window.MBUData) return false;
-    window.MBUData.setState({ projects: list });
-    /* MBUData.setState always returns state, so confirm the write really
-       landed in localStorage and report a full / blocked storage clearly. */
-    try {
-      const raw = localStorage.getItem(window.MBUData.storageKey);
-      const saved = raw ? JSON.parse(raw).projects : null;
-      return Array.isArray(saved) && saved.length === list.length;
-    } catch (e) {
-      return false;
-    }
+    return window.MBUData.setState({ projects: list }) !== false;
   }
   function subjectId() {
     return typeof window.resolveSubjectId === "function" ? window.resolveSubjectId() : "";
@@ -69,31 +61,39 @@
   }
 
   /* ---------------- folder upload ---------------- */
-  function isTexty(file) {
-    if (TEXT_MIME.test(file.type || "")) return true;
-    return TEXT_EXT.test(file.name || "");
-  }
   function relPath(file) {
     const raw = file.webkitRelativePath || file.name || "";
     const parts = String(raw).split("/");
     return parts.length > 1 ? parts.slice(1).join("/") : raw;
   }
-  function readEntry(file) {
-    return new Promise((resolve) => {
-      const meta = {
-        path: relPath(file),
-        name: file.name,
-        size: file.size || 0,
-        type: file.type || "",
-        text: "",
-        binary: true
-      };
-      if (!isTexty(file) || meta.size > MAX_TEXT_FILE) { resolve(meta); return; }
-      const reader = new FileReader();
-      reader.onload = () => { meta.text = String(reader.result || ""); meta.binary = false; resolve(meta); };
-      reader.onerror = () => resolve(meta);
-      reader.readAsText(file);
-    });
+  async function readEntry(file, budget) {
+    const meta = {
+      path: relPath(file),
+      name: file.name,
+      size: file.size || 0,
+      type: file.type || "",
+      stored: false,
+      blobId: "",
+      url: ""
+    };
+    if (!window.MBUFiles || typeof window.MBUFiles.put !== "function") {
+      meta.skipped = "unavailable";
+      return meta;
+    }
+    if (meta.size > MAX_STORED_FILE || meta.size > budget.left) {
+      meta.skipped = "large";
+      return meta;
+    }
+    try {
+      const rec = await window.MBUFiles.put(file);
+      meta.stored = true;
+      meta.blobId = rec.id;
+      meta.url = rec.url;
+      budget.left -= meta.size;
+    } catch (e) {
+      meta.skipped = "error";
+    }
+    return meta;
   }
 
   /* Opens the OS file explorer in FOLDER-SELECT mode so the user can pick
@@ -135,27 +135,39 @@
   /* Reads a picked folder and shapes it into the stored file list. */
   async function readFolder(files) {
     const entries = [];
-    for (const file of files) entries.push(await readEntry(file));
+    const budget = { left: MAX_STORED_TOTAL };
+    for (const file of files) entries.push(await readEntry(file, budget));
     entries.sort((a, b) => a.path.localeCompare(b.path));
+    const skipped = entries.filter((e) => e.skipped).length;
+    return { entries, skipped };
+  }
 
-    /* Keep the whole project comfortably inside the storage quota: once
-       the inline text budget is spent the remaining text files are listed
-       by name only, never dropped. */
-    let budget = MAX_TEXT_TOTAL;
-    let trimmed = 0;
-    entries.forEach((e) => {
-      if (e.binary || !e.text) return;
-      const bytes = e.text.length * 2;
-      if (bytes > budget) {
-        e.text = "";
-        e.binary = true;
-        e.trimmed = true;
-        trimmed++;
-      } else {
-        budget -= bytes;
+  /* Older builds stored text files inline in localStorage.  Move that text
+     into IndexedDB once, then drop it from the snapshot. */
+  async function migrateInlineProjects() {
+    if (!window.MBUFiles || typeof window.MBUFiles.putData !== "function") return;
+    const list = readProjects();
+    let changed = false;
+    for (const project of list) {
+      if (!project || !Array.isArray(project.files)) continue;
+      for (const file of project.files) {
+        if (!file || typeof file.text !== "string" || !file.text) continue;
+        try {
+          const rec = await window.MBUFiles.putData(
+            file.text,
+            file.name || file.path || "file",
+            file.type || "text/plain"
+          );
+          file.stored = true;
+          file.blobId = rec.id;
+          file.url = rec.url;
+          delete file.text;
+          delete file.binary;
+          changed = true;
+        } catch (e) { /* keep the inline text if IndexedDB is unavailable */ }
       }
-    });
-    return { entries, trimmed };
+    }
+    if (changed) writeProjects(list);
   }
 
   function folderNameFrom(files) {
@@ -185,7 +197,7 @@
       if (!files || !files.length) { window.MBUAdmin.toast("No folder selected."); return; }
 
       const folder = folderNameFrom(files);
-      const { entries, trimmed } = await readFolder(files);
+      const { entries, skipped } = await readFolder(files);
       const total = entries.reduce((sum, e) => sum + e.size, 0);
 
       const values = await window.MBUAdmin.prompt("Add project", [
@@ -220,8 +232,8 @@
       }
       render();
       window.MBUAdmin.toast("✓ " + entries.length + " file(s) added");
-      if (trimmed) {
-        window.MBUAdmin.toast(trimmed + " large file(s) listed by name only (storage limit).");
+      if (skipped) {
+        window.MBUAdmin.toast(skipped + " large file(s) listed by name only (storage limit).");
       }
     } finally {
       setFolderBusy(false);
@@ -265,16 +277,19 @@
       const files = await pickFolder();
       if (!files || !files.length) { window.MBUAdmin.toast("No folder selected."); return; }
 
-      const { entries, trimmed } = await readFolder(files);
+      const oldIds = (Array.isArray(list[idx].files) ? list[idx].files : [])
+        .map((f) => f && f.blobId).filter(Boolean);
+      const { entries, skipped } = await readFolder(files);
       list[idx].folder = folderNameFrom(files);
       list[idx].files = entries;
       list[idx].fileCount = entries.length;
       list[idx].totalSize = entries.reduce((sum, e) => sum + e.size, 0);
       list[idx].updatedAt = new Date().toISOString();
       if (!writeProjects(list)) { window.MBUAdmin.toast("Could not save: storage is full or blocked."); return; }
+      if (window.MBUFiles && oldIds.length) window.MBUFiles.removeMany(oldIds);
       render();
       window.MBUAdmin.toast("✓ Folder replaced (" + entries.length + " files)");
-      if (trimmed) window.MBUAdmin.toast(trimmed + " large file(s) listed by name only (storage limit).");
+      if (skipped) window.MBUAdmin.toast(skipped + " large file(s) listed by name only (storage limit).");
     } finally {
       setFolderBusy(false);
     }
@@ -290,8 +305,11 @@
       { okLabel: "Delete project", title: "Delete project" }
     );
     if (!ok) return;
+    const oldIds = (Array.isArray(project.files) ? project.files : [])
+      .map((f) => f && f.blobId).filter(Boolean);
     const next = list.filter((p) => p.id !== id);
     if (!writeProjects(next)) { window.MBUAdmin.toast("Could not save: storage is full or blocked."); return; }
+    if (window.MBUFiles && oldIds.length) window.MBUFiles.removeMany(oldIds);
     render();
     window.MBUAdmin.toast("Project deleted");
   }
@@ -300,13 +318,35 @@
   function fileListHtml(project) {
     const files = Array.isArray(project.files) ? project.files : [];
     if (!files.length) return "";
-    const items = files.map((f) =>
-      '<li class="proj-file"><span class="proj-file-name">' + esc(f.path || f.name) + "</span>" +
-      '<span class="proj-file-meta">' + (f.binary ? "not stored" : esc(fmtSize(f.size))) + "</span></li>"
-    ).join("");
+    const items = files.map((f) => {
+      const size = f.size ? fmtSize(f.size) : "";
+      const stored = Boolean(f.stored && f.blobId);
+      const label = f.path || f.name || "file";
+      const name = stored
+        ? '<button class="proj-file-name proj-file-link" type="button" data-prj-file="' +
+          esc(f.blobId) + '" data-prj-name="' + esc(f.name || label) + '">' + esc(label) + "</button>"
+        : '<span class="proj-file-name">' + esc(label) + "</span>";
+      return '<li class="proj-file">' + name +
+        '<span class="proj-file-meta">' + esc(size ? (stored ? size : size + " · not stored") : "not stored") +
+        "</span></li>";
+    }).join("");
     return '<details class="proj-files"><summary>Browse ' +
       files.length + " file" + (files.length === 1 ? "" : "s") + "</summary>" +
       '<ul class="proj-file-list">' + items + "</ul></details>";
+  }
+
+  function openStoredFile(id, name) {
+    if (!window.MBUFiles || !id) return;
+    window.MBUFiles.resolve(window.MBUFiles.PREFIX + id)
+      .then((url) => {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name || "file";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      })
+      .catch(() => window.MBUAdmin.toast("That file is no longer stored in this browser."));
   }
 
   function cardHtml(project, index) {
@@ -351,6 +391,9 @@
        between mousedown and mouseup - the click was lost and the folder
        picker never opened.  Keeping it static makes the button reliable. */
 
+    grid.querySelectorAll("[data-prj-file]").forEach((btn) => {
+      btn.addEventListener("click", () => openStoredFile(btn.dataset.prjFile, btn.dataset.prjName));
+    });
     grid.querySelectorAll("[data-prj-edit]").forEach((btn) => {
       btn.addEventListener("click", () => editProject(btn.dataset.prjEdit));
     });
@@ -363,8 +406,9 @@
   }
 
   /* ---------------- start ---------------- */
-  function start() {
+  async function start() {
     initCommon("projects");
+    await migrateInlineProjects();
     render();
 
     /* Bind the static Add button exactly once.  Edit-Mode visibility is

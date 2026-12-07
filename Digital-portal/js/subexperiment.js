@@ -16,11 +16,7 @@
   let subjectId = resolveSubjectId();
   let exp = findExperiment(expParam, subjectId);
   if (!exp && window.MBUData && !hasExplicitValidSubject) {
-    const LETTERS = ["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"];
-    const state = window.MBUData.getState();
-    function buildSub(cfg,s,i){ const letter=LETTERS[i]; const num=Number(cfg.id); const [name,aim,concept,steps,code,result,insight]=s; const aimRest=aim.replace(/^To /,""); const YT=(q)=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q); const GH="https://github.com/"; return {id:num+letter,letter,name,youtube:YT(name+" "+cfg.topic+" tutorial"),github:GH,aim,problemStatement:'Every data science workflow depends on getting "'+name+'" right. Without it, later steps such as modelling and reporting rest on unreliable inputs. This sub-experiment practises the technique on the '+cfg.dataset.name+' so the student can apply it confidently to new data.',tools:cfg.tools,explanation:concept,procedure:Array.isArray(steps)?steps:(steps||"").split("|"),code,input:cfg.dataset.name+" ("+cfg.dataset.records+"). Make sure the data file or library dataset is available in your working folder or Python environment before running the code.",result,analysis:insight,conclusion:"In "+num+letter+", the student learned how to "+(aimRest.charAt(0).toLowerCase()+aimRest.slice(1))+" The same approach can now be reused on any similar dataset, and the output can be checked against the expected result shown above.",files:Array.isArray(s[7])?s[7]:[]}; }
-    function buildExperiment(cfg){ const YT=(q)=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q); const GH="https://github.com/"; return {id:cfg.id,subjectId:cfg.subjectId||SUBJECT_DEFAULT_ID,name:cfg.name,topic:cfg.topic,tools:cfg.tools,description:cfg.description,youtube:YT(cfg.name+" tutorial"),github:GH,overview:cfg.overview,aim:cfg.aim,problemStatement:cfg.problem,dataset:cfg.dataset,methodology:cfg.methodology,analysis:cfg.analysis,results:cfg.results,architecture:cfg.architecture,subExperiments:(cfg.subs||[]).map((s,i)=>buildSub(cfg,s,i)),files:Array.isArray(cfg.files)?cfg.files:[]}; }
-    const built = (state.experimentConfigs||[]).map(buildExperiment);
+    const built = (window.MBUData.getState().experimentConfigs || []).map(buildExperiment);
     exp = built.find((e)=>e.id===expParam && (!subjectId || e.subjectId===subjectId)) ||
           built.find((e)=>e.id===expParam);
   }

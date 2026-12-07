@@ -25,14 +25,20 @@
 window.MBUAdmin = (function () {
   "use strict";
 
-  /* ---- Password-less switch ----------------------------------------
-     TEMPORARY: Edit Mode is open to everyone, no password required.
-     Flip REQUIRE_PASSWORD back to true to restore the password gate;
-     the password code below is kept intact for that.                 */
+  /* ---- Authoring switch --------------------------------------------
+     Edit Mode is a local authoring tool, not authentication: changes
+     are saved in this browser only.  The ✎ button stays visible in the
+     top bar (like before) so anyone can start editing; ?edit=1 and
+     Ctrl+Shift+E still work as shortcuts. */
   const REQUIRE_PASSWORD = false;
-  /* When true the ✎ Edit button is shown in the top bar to normal
-     visitors (so anyone can enter Edit Mode without a shortcut). */
   const SHOW_ENTRY_ALWAYS = true;
+
+  function wantsEditMode() {
+    try {
+      const q = new URLSearchParams(window.location.search);
+      return q.get("edit") === "1" || q.get("admin") === "1";
+    } catch (e) { return false; }
+  }
 
   /* Password that gated Edit Mode - chosen by the admin on first use. */
   const PASS_KEY = "mbu-admin-pass"; /* password chosen by the admin on first use */
@@ -477,8 +483,9 @@ window.MBUAdmin = (function () {
     bar.setAttribute("aria-label", "Edit mode controls");
     bar.innerHTML = `
       <span class="adm-badge"><span aria-hidden="true">✎</span> Edit Mode</span>
-      <button class="btn btn-ghost" type="button" id="admExportBtn">Export</button>
-      <button class="btn btn-ghost" type="button" id="admImportBtn">Import</button>
+      <span class="adm-note" title="Edits are stored in this browser only. Export a bundle to move them somewhere else.">saved in this browser</span>
+      <button class="btn btn-ghost" type="button" id="admExportBtn" title="Download a .zip with your content and uploaded files">Export</button>
+      <button class="btn btn-ghost" type="button" id="admImportBtn" title="Restore from an exported .zip or .json">Import</button>
       ${REQUIRE_PASSWORD ? '<button class="btn btn-ghost" type="button" id="admPassBtn">Password</button>' : ""}
       <button class="btn btn-ghost" type="button" id="admResetBtn">Reset all</button>
       <button class="btn btn-primary" type="button" id="admExitBtn">Exit</button>`;
@@ -501,19 +508,34 @@ window.MBUAdmin = (function () {
     });
 
     $("#admExportBtn").addEventListener("click", () => {
-      if (window.MBUData) { window.MBUData.exportJSON(); toast("Data exported"); }
+      if (!window.MBUTransfer) {
+        if (window.MBUData) { window.MBUData.exportJSON(); toast("Data exported (JSON only)"); }
+        return;
+      }
+      toast("Preparing the export bundle…");
+      window.MBUTransfer.exportBundle()
+        .then((result) => toast("✓ Export ready (" + result.files + " uploaded file(s))"))
+        .catch((err) => toast("Export failed: " + (err && err.message ? err.message : "unknown error")));
     });
 
     $("#admImportBtn").addEventListener("click", () => {
       const input = document.createElement("input");
       input.type = "file";
-      input.accept = "application/json,.json";
+      input.accept = ".zip,.json,application/zip,application/json";
       input.addEventListener("change", () => {
         const file = input.files && input.files[0];
         if (!file || !window.MBUData) return;
-        window.MBUData.importJSON(file)
-          .then(() => { toast("✓ Data imported"); reloadKeepScroll(); })
-          .catch(() => toast("Import failed: the file is not a valid portal export."));
+        if (!window.MBUTransfer) {
+          toast("Import support did not load; reload the page and try again.");
+          return;
+        }
+        toast("Importing…");
+        window.MBUTransfer.importBundle(file)
+          .then((result) => {
+            toast("✓ Imported" + (result.files ? " with " + result.files + " uploaded file(s)" : ""));
+            reloadKeepScroll();
+          })
+          .catch((err) => toast("Import failed: " + (err && err.message ? err.message : "not a valid portal export")));
       });
       input.click();
     });
@@ -564,7 +586,10 @@ window.MBUAdmin = (function () {
     sessionSet(SESSION_KEY, "1");
     document.body.classList.add("adm-on");
     const entry = $("#admEntryBtn");
-    if (entry) entry.title = "Exit Edit Mode (Ctrl+Shift+E)";
+    if (entry) {
+      entry.classList.add("adm-entry-visible");
+      entry.title = "Exit Edit Mode (Ctrl+Shift+E)";
+    }
     buildToolbar();
     startObserver();
     runEnhancers();
@@ -581,7 +606,10 @@ window.MBUAdmin = (function () {
     }
     document.body.classList.remove("adm-on");
     const entry = $("#admEntryBtn");
-    if (entry) entry.title = "Admin / Edit Mode (Ctrl+Shift+E)";
+    if (entry) {
+      if (!(SHOW_ENTRY_ALWAYS || wantsEditMode())) entry.classList.remove("adm-entry-visible");
+      entry.title = "Admin / Edit Mode (Ctrl+Shift+E)";
+    }
     const bar = $("#admToolbar");
     if (bar) bar.remove();
     if (observer) { observer.disconnect(); observer = null; }
@@ -595,7 +623,8 @@ window.MBUAdmin = (function () {
     if (!host || $("#admEntryBtn")) return;
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "icon-btn adm-entry" + (SHOW_ENTRY_ALWAYS ? " adm-entry-visible" : "");
+    btn.className = "icon-btn adm-entry" +
+      ((SHOW_ENTRY_ALWAYS || wantsEditMode()) ? " adm-entry-visible" : "");
     btn.id = "admEntryBtn";
     btn.title = "Admin / Edit Mode";
     btn.setAttribute("aria-label", "Toggle Admin Edit Mode");
@@ -655,6 +684,7 @@ window.MBUAdmin = (function () {
 
   return {
     isActive: () => active,
+    wantsEditMode,
     activate,
     deactivate,
     register,
@@ -678,8 +708,10 @@ window.MBUAdmin = (function () {
     if (window.MBUAdmin) {
       MBUAdmin.buildEntry();
       try {
-        /* ?admin=1 skips the passcode once (documented shortcut) */
-        if (new URLSearchParams(window.location.search).get("admin") === "1") {
+        /* ?edit=1 (or the older ?admin=1) reveals the ✎ button and turns
+           Edit Mode on for this tab; the session key keeps it on while
+           the author moves between pages. */
+        if (MBUAdmin.wantsEditMode()) {
           sessionStorage.setItem("mbu-admin-session", "1");
         }
         if (sessionStorage.getItem("mbu-admin-session") === "1") MBUAdmin.activate();

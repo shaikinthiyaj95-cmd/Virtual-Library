@@ -54,17 +54,31 @@ function fileKind(file) {
   return { extension: extension, icon: "📎", label: "File", view: null, viewer: "open" };
 }
 
+/* ---------------- URL safety ---------------- */
+function fileViewerSafeUrl(url, attr) {
+  if (typeof safeUrl === "function") return safeUrl(url, attr);
+  const raw = String(url == null ? "" : url).trim();
+  if (!raw) return "";
+  const m = /^([a-z][a-z0-9+.-]*):/i.exec(raw);
+  if (!m) return raw;
+  const scheme = m[1].toLowerCase();
+  return (scheme === "http" || scheme === "https" || scheme === "blob" ||
+    scheme === "mbu-blob" || scheme === "mailto" || scheme === "tel") ? raw : "";
+}
+
 /* ---------------- file card ---------------- */
 function fileRowHtml(file, index) {
   const kind = fileKind(file);
+  const href = fileViewerSafeUrl(file.url, "href");
   const meta = [kind.label, file.size, file.date]
     .filter(Boolean)
     .map((part) => String(part))
     .join(" · ");
   const canView = Boolean(kind.view) && (kind.viewer === "frame" || kind.viewer === "image");
+  const thumbSrc = fileViewerSafeUrl(file.url, "src");
   const thumbnail =
-    kind.viewer === "image"
-      ? `<img class="file-thumb" src="${esc(file.url)}" alt="${esc(file.name)}" loading="lazy" onerror="this.style.display='none'">`
+    kind.viewer === "image" && thumbSrc
+      ? `<img class="file-thumb" src="${esc(thumbSrc)}" alt="${esc(file.name)}" loading="lazy" onerror="this.style.display='none'">`
       : "";
 
   return `
@@ -76,9 +90,9 @@ function fileRowHtml(file, index) {
         ${thumbnail}
       </div>
       <div class="file-actions">
-        ${canView ? `<button class="btn btn-ghost" type="button" data-view-file="${index}">${esc(kind.view)}</button>` : ""}
-        <a class="btn btn-ghost" href="${esc(file.url)}" target="_blank" rel="noopener">Open</a>
-        <a class="btn btn-primary" href="${esc(file.url)}" download="${esc(file.name)}">Download</a>
+        ${canView && href ? `<button class="btn btn-ghost" type="button" data-view-file="${index}">${esc(kind.view)}</button>` : ""}
+        ${href ? `<a class="btn btn-ghost" href="${esc(href)}" target="_blank" rel="noopener noreferrer">Open</a>` : ""}
+        ${href ? `<a class="btn btn-primary" href="${esc(href)}" download="${esc(file.name)}">Download</a>` : ""}
       </div>
     </div>`;
 }
@@ -139,12 +153,17 @@ function showFileMissing(name) {
 
 function openFileViewer(file) {
   if (!file || !file.url) return;
+  const safe = fileViewerSafeUrl(file.url, "href");
+  if (!safe) {
+    if (typeof showToast === "function") showToast("Blocked unsafe file URL.");
+    return;
+  }
 
   const kind = fileKind(file);
 
   /* Types browsers cannot preview: hand them straight to the browser. */
   if (kind.viewer !== "frame" && kind.viewer !== "image") {
-    window.open(file.url, "_blank", "noopener");
+    window.open(safe, "_blank", "noopener");
     return;
   }
 
@@ -158,26 +177,31 @@ function openFileViewer(file) {
   const downloadLink = document.getElementById("fileViewerDownload");
 
   title.textContent = file.name;
-  openLink.href = file.url;
-  downloadLink.href = file.url;
+  openLink.href = safe;
+  downloadLink.href = safe;
   downloadLink.setAttribute("download", file.name);
   body.innerHTML = "";
 
   if (kind.viewer === "image") {
     const image = document.createElement("img");
-    image.src = file.url;
+    image.src = safe;
     image.alt = file.name;
     image.addEventListener("error", () => showFileMissing(file.name));
     body.appendChild(image);
   } else {
     const frame = document.createElement("iframe");
-    frame.src = file.url;
+    frame.src = safe;
     frame.title = file.name;
     frame.className = "file-frame";
+    /* Uploaded documents must never run script in the portal's origin.
+       PDFs keep same-origin access so the built-in viewer can render
+       them; every other preview is fully sandboxed. */
+    frame.setAttribute("sandbox", kind.extension === "pdf" ? "allow-same-origin" : "");
+    frame.setAttribute("referrerpolicy", "no-referrer");
     body.appendChild(frame);
     /* Only report a missing file when the server can tell us (http/https). */
-    if (/^https?:/i.test(location.protocol)) {
-      fetch(file.url, { method: "HEAD", cache: "no-store" })
+    if (/^https?:/i.test(safe)) {
+      fetch(safe, { method: "HEAD", cache: "no-store" })
         .then((response) => { if (!response.ok) showFileMissing(file.name); })
         .catch(() => { /* cannot verify - keep the preview */ });
     }

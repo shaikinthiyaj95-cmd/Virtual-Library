@@ -10,12 +10,13 @@
   initCommon("modules");
 
   const app = $("#app");
-  document.title = "Modules | Mohan Babu University";
+  document.title = "Modules | Digital Library";
 
   const subjectId = resolveSubjectId();
   const subject = getSubjectById(subjectId);
   const subjectLabel = subject ? subject.name : "this subject";
   const moduleList = getModules(subjectId);
+  const allExperiments = getAllExperiments(subjectId);
 
   /* ---------------- subject header (indicator + switcher) ---------- */
   function heroMarkup(lead) {
@@ -51,6 +52,21 @@
       ? `<span class="badge">${materials.length} Material${materials.length === 1 ? "" : "s"}${
           types.length ? " · " + esc(types.join("/")) : ""}</span>`
       : "";
+    const dailyBadge = (Array.isArray(m.dailyNotes) && m.dailyNotes.length)
+      ? `<span class="badge">📝 ${m.dailyNotes.length} Daily Note${m.dailyNotes.length === 1 ? "" : "s"}</span>`
+      : "";
+    /* Experiments split into this module by concept (moduleId). */
+    const ownExperiments = allExperiments.filter(
+      (e) => String(e.moduleId) === String(m.id));
+    const experimentsHtml = ownExperiments.length
+      ? '<p class="desc"><strong>Experiments in this module:</strong></p>' +
+        '<ul class="module-exp-list">' +
+        ownExperiments.map((e) =>
+          `<li><a data-nav href="${esc(withSubject(
+            "experiment.html?id=" + encodeURIComponent(e.id), subjectId))}">` +
+          `Experiment ${pad2(e.id)} — ${esc(e.name)}</a></li>`).join("") +
+        "</ul>"
+      : '<p class="desc muted">No experiments in this module yet.</p>';
     return `
       <article class="card" style="--i:${i}" data-id="${esc(m.id)}">
         <div class="card-top">
@@ -59,7 +75,8 @@
         </div>
         <h3>${esc(m.title)}</h3>
         <p class="desc">${esc(m.summary)}</p>
-        ${materialBadge ? `<div class="card-meta">${materialBadge}</div>` : ""}
+        ${(materialBadge || dailyBadge) ? `<div class="card-meta">${materialBadge}${dailyBadge}</div>` : ""}
+        ${experimentsHtml}
         <div class="card-actions">
           <a class="btn btn-primary" data-nav href="${withSubject("module.html?id=" + encodeURIComponent(m.id), subjectId)}">View Module →</a>
         </div>

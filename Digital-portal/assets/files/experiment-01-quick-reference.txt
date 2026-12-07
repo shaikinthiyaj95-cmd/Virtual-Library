@@ -1,5 +1,5 @@
 EXPERIMENT 01 - NumPy Quick Reference
-Mohan Babu University | Data Science Laboratory
+Digital Library | Data Science Learning Portal
 =====================================================
 
 1. CREATING ARRAYS

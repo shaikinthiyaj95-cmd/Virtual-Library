@@ -1,5 +1,5 @@
 EXPERIMENT 06 - Model Evaluation Checklist
-Mohan Babu University | Data Science Laboratory
+Digital Library | Data Science Learning Portal
 =====================================================
 
 Use this checklist before submitting any classification experiment.

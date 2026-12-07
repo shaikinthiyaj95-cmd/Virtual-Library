@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Data Science Laboratory | Mohan Babu University</title>
-  <meta name="description" content="Data Science Laboratory experiment portal of Mohan Babu University.">
+  <title>Dashboard | Digital Library</title>
+  <meta name="description" content="Digital Library - Data Science Learning Portal. Start here to study modules, run experiments and track your skills and career.">
   <script>
-    try { var t = localStorage.getItem("mbu-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+    try { var t = localStorage.getItem("mbu-theme"); if (t) document.documentElement.setAttribute("data-theme", t); if (localStorage.getItem("mbu-sidebar-hidden") === "1") document.documentElement.classList.add("sidebar-hidden"); } catch (e) {}
   </script>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
@@ -18,17 +18,19 @@
 
   <aside class="sidebar" id="sidebar" aria-label="Main navigation">
     <div class="brand">
-      <span class="brand-logo" aria-hidden="true">MBU</span>
-      <div><strong>Mohan Babu University</strong><small>Data Science Laboratory</small></div>
+      <span class="brand-logo" aria-hidden="true">DL</span>
+      <div><strong>Digital Library</strong><small>Data Science Learning Portal</small></div>
     </div>
     <nav class="nav">
+      <a href="dashboard.html" data-nav-id="home"><span class="ico" aria-hidden="true">⌂</span> Home</a>
       <a href="index.html" data-nav-id="dashboard"><span class="ico" aria-hidden="true">▦</span> Dashboard</a>
-      <a href="subjects.html" data-nav-id="subjects"><span class="ico" aria-hidden="true">◈</span> Subjects</a>
-      <a href="modules.html" data-nav-id="modules"><span class="ico" aria-hidden="true">❏</span> Modules</a>
-      <a href="experiments.html" data-nav-id="experiments"><span class="ico" aria-hidden="true">⚗</span> Experiments</a>
-      <a href="projects.html" data-nav-id="projects"><span class="ico" aria-hidden="true">◫</span> Projects</a>
-      <a href="resources.html" data-nav-id="resources"><span class="ico" aria-hidden="true">⌘</span> Resources</a>
-      <a href="profile.html" data-nav-id="profile"><span class="ico" aria-hidden="true">☺</span> Profile</a>
+      <a href="subjects.html" data-nav-id="subjects"><span class="ico" aria-hidden="true">📚</span> Subjects</a>
+      <a href="experiments.html" data-nav-id="experiments"><span class="ico" aria-hidden="true">🧪</span> Experiments</a>
+      <a href="hackathon.html" data-nav-id="hackathon"><span class="ico" aria-hidden="true">🏆</span> Hackathon</a>
+      <a href="projects.html" data-nav-id="projects"><span class="ico" aria-hidden="true">📁</span> Projects</a>
+      <a href="skills.html" data-nav-id="skills"><span class="ico" aria-hidden="true">★</span> Skills</a>
+      <a href="career.html" data-nav-id="career"><span class="ico" aria-hidden="true">🧭</span> Career</a>
+      <a href="profile.html" data-nav-id="profile"><span class="ico" aria-hidden="true">👤</span> Profile</a>
     </nav>
     <div class="sidebar-foot">Academic Year 2026–27</div>
   </aside>
@@ -36,7 +38,7 @@
   <div class="main">
     <header class="topbar">
       <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
-      <span class="topbar-title">Data Science Laboratory</span>
+      <span class="topbar-title">Dashboard</span>
       <div class="topbar-actions">
         <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">☾</button>
         <a class="topbar-avatar" href="profile.html" data-nav aria-label="Open profile page" title="Profile">
@@ -47,66 +49,112 @@
 
     <main id="main" class="page container">
 
-      <!-- HEADER / PROFILE -->
-      <section class="hero" id="dashboard" aria-labelledby="uniTitle">
+      <!-- WELCOME -->
+      <section class="hero" id="homeHero" aria-labelledby="homeTitle">
         <div class="hero-text">
-          <span class="eyebrow">Experiment Management Portal</span>
-          <h1 id="uniTitle">MOHAN BABU UNIVERSITY</h1>
-          <p class="hero-sub">
-            <span>Data Science</span><i aria-hidden="true"></i>
-            <span>Laboratory</span><i aria-hidden="true"></i>
-            <span id="subjectCode">Subject Code: DSXXXX</span>
+          <span class="eyebrow">Data Science Learning Portal</span>
+          <h1 id="homeTitle">Welcome to the Digital Library</h1>
+          <p class="hero-lead">
+            Learn data science by doing — study the modules, read each
+            experiment step by step, and run the code yourself in the
+            browser Code Lab. Then track the skills you gain, plan your
+            career, and showcase your hackathons and projects.
           </p>
-          <p class="hero-lead">Your laboratory dashboard — pick Experiments in the sidebar to read aims and procedures, study the code and work through each sub-experiment step by step.</p>
+          <p>
+            <a class="btn btn-primary" data-nav href="experiments.html">Start with the experiments</a>
+            <a class="btn btn-ghost" data-nav href="modules.html">Browse the modules</a>
+          </p>
           <div class="stats">
-            <div class="stat"><strong id="statExp">0</strong><span>Experiments</span></div>
-            <div class="stat"><strong id="statSub">0</strong><span>Sub-experiments</span></div>
-            <div class="stat"><strong>Python</strong><span>Language</span></div>
+            <div class="stat"><strong id="homeStatSubjects">–</strong><span>Subjects</span></div>
+            <div class="stat"><strong id="homeStatModules">–</strong><span>Modules</span></div>
+            <div class="stat"><strong id="homeStatExp">–</strong><span>Experiments</span></div>
+            <div class="stat"><strong id="homeStatSub">–</strong><span>Sub-experiments</span></div>
           </div>
         </div>
 
-        <aside class="profile-card" id="profile" aria-label="Student ID card">
+        <aside class="profile-card" id="homeJourney" aria-label="Your journey so far">
           <div class="id-strip">
-            <span class="id-crest" aria-hidden="true">MBU</span>
-            <div><strong>MOHAN BABU UNIVERSITY</strong><small>Data Science Laboratory</small></div>
-            <span class="id-tag">ID CARD</span>
-          </div>
-          <div class="profile-head">
-            <div class="avatar" id="avatar" aria-hidden="true">?</div>
-            <div><span class="profile-label">STUDENT</span><strong id="pName">Student</strong></div>
+            <span class="id-crest" aria-hidden="true">DL</span>
+            <div><strong>DIGITAL LIBRARY</strong><small>Data Science Learning Portal</small></div>
+            <span class="id-tag">YOUR JOURNEY</span>
           </div>
           <dl class="profile-list">
-            <div><dt><span aria-hidden="true">☺</span> Name</dt><dd id="pNameFull"></dd></div>
-            <div><dt><span aria-hidden="true">#</span> Roll Number</dt><dd id="pRoll"></dd></div>
-            <div><dt><span aria-hidden="true">❖</span> Branch</dt><dd id="pBranch"></dd></div>
-            <div><dt><span aria-hidden="true">✎</span> Faculty</dt><dd id="pFaculty"></dd></div>
-            <div><dt><span aria-hidden="true">🎓</span> Degree</dt><dd id="pDegree"></dd></div>
+            <div><dt><span aria-hidden="true">★</span> Skills learned</dt><dd id="homeJourneySkills">0</dd></div>
+            <div><dt><span aria-hidden="true">🎯</span> Skills to learn</dt><dd id="homeJourneyToLearn">0</dd></div>
+            <div><dt><span aria-hidden="true">🏆</span> Hackathons</dt><dd id="homeJourneyHack">0</dd></div>
+            <div><dt><span aria-hidden="true">◫</span> Projects</dt><dd id="homeJourneyProjects">0</dd></div>
+            <div><dt><span aria-hidden="true">🧭</span> Career options</dt><dd id="homeJourneyCareers">0</dd></div>
           </dl>
           <div class="id-foot">
-            <span>Academic Year 2026–27</span>
-            <a href="profile.html" data-nav>Full profile →</a>
+            <span>Stays in this browser</span>
+            <a href="skills.html" data-nav>Plan your skills →</a>
           </div>
         </aside>
       </section>
 
-      <!-- LEARNING SUGGESTIONS -->
-      <section class="resources" id="suggestions" aria-labelledby="sugTitle">
-        <h2 id="sugTitle">Suggestions to learn this subject</h2>
-        <p class="muted">Recommended platforms outside the laboratory — courses, videos and references for Data Science.</p>
-        <div class="res-grid" id="sugGrid"></div>
-        <p class="muted" id="sugEmpty" hidden>No suggestions configured — add entries to <code>learningSuggestions</code> in <code>js/data.js</code>.</p>
+      <!-- START HERE -->
+      <section class="resources" aria-labelledby="homeStartTitle">
+        <h2 id="homeStartTitle">Start here</h2>
+        <p class="muted">Four steps through the library, in order.</p>
+        <div class="res-grid">
+          <a class="res-tile" data-nav href="subjects.html" aria-label="Pick your subject">
+            <span aria-hidden="true">◈</span><strong>1 · Pick your subject</strong>
+            <small>Choose what you are studying this term</small>
+          </a>
+          <a class="res-tile" data-nav href="modules.html" aria-label="Study a module">
+            <span aria-hidden="true">❏</span><strong>2 · Study a module</strong>
+            <small>Concepts and study material, topic by topic</small>
+          </a>
+          <a class="res-tile" data-nav href="experiments.html" aria-label="Run the experiments and Code Lab">
+            <span aria-hidden="true">⚗</span><strong>3 · Run the Code Lab</strong>
+            <small>Real Python in your browser — no setup needed</small>
+          </a>
+          <a class="res-tile" data-nav href="skills.html" aria-label="Track your skills and career">
+            <span aria-hidden="true">★</span><strong>4 · Track &amp; plan</strong>
+            <small>Skills learned, skills next, and career options</small>
+          </a>
+        </div>
+      </section>
+
+      <!-- FEATURED EXPERIMENTS -->
+      <section class="resources" aria-labelledby="homeExpTitle">
+        <h2 id="homeExpTitle">Featured experiments</h2>
+        <p class="muted">A taste of the lab — open one to read the aim and procedure, then run its code.</p>
+        <div id="homeExpGrid" class="grid" role="list"></div>
+        <p><a class="btn btn-ghost" data-nav href="experiments.html">View all experiments →</a></p>
+      </section>
+
+      <!-- SUBJECTS -->
+      <section class="resources" aria-labelledby="homeSubjectsTitle">
+        <h2 id="homeSubjectsTitle">Your subjects</h2>
+        <div class="res-grid" id="homeSubjectGrid"></div>
+      </section>
+
+      <!-- RESOURCES (embedded on Home) -->
+      <section class="resources" aria-labelledby="homeResTitle">
+        <h2 id="homeResTitle">Resources</h2>
+        <p class="muted">Official documentation that supports the laboratory experiments — right here on the home page.</p>
+        <div class="res-grid" id="homeResGrid">
+          <a class="res-tile" href="https://docs.python.org/3/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🐍</span><strong>Python</strong><small>Language reference and tutorial</small></a>
+          <a class="res-tile" href="https://numpy.org/doc/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">∑</span><strong>NumPy</strong><small>Arrays and numerical computing</small></a>
+          <a class="res-tile" href="https://pandas.pydata.org/docs/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▦</span><strong>Pandas</strong><small>Data analysis and manipulation</small></a>
+          <a class="res-tile" href="https://matplotlib.org/stable/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📈</span><strong>Matplotlib</strong><small>Charts and visualization</small></a>
+          <a class="res-tile" href="https://scikit-learn.org/stable/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">⚙</span><strong>Scikit-learn</strong><small>Machine learning in Python</small></a>
+        </div>
       </section>
     </main>
 
-    <footer class="footer">© 2026 Mohan Babu University · Data Science Laboratory</footer>
+    <footer class="footer">© 2026 Digital Library · Data Science Learning Portal, Mohan Babu University</footer>
   </div>
 
   <script src="js/data.js"></script>
   <script src="js/data-store.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/transfer.js"></script>
+  <script src="js/file-store.js"></script>
   <script src="js/common.js"></script>
-  <script src="js/index.js"></script>
+  <script src="js/home.js"></script>
   <!-- Edit / Admin Mode -->
   <script src="js/admin.js"></script>
-  <script src="js/admin-pages.js"></script>
 </body>
 </html>

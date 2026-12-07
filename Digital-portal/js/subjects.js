@@ -15,7 +15,7 @@
 
   const app = document.getElementById("app") || document.querySelector("#app");
   if (!app) return;
-  document.title = "Subjects | Mohan Babu University";
+  document.title = "Subjects | Digital Library";
 
   const subjectId = resolveSubjectId();
   const subjects = getSubjects();

@@ -19,6 +19,7 @@ window.MBUPdfBook = (function () {
   "use strict";
 
   const PDFJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+  const PDFJS_SRI = "sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e";
   const PDFJS_WORKER = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 
   let pdfjsPromise = null;
@@ -39,6 +40,8 @@ window.MBUPdfBook = (function () {
       if (window.pdfjsLib) { resolve(window.pdfjsLib); return; }
       const script = document.createElement("script");
       script.src = PDFJS_URL;
+      script.integrity = PDFJS_SRI;
+      script.crossOrigin = "anonymous";
       script.onload = () => {
         if (!window.pdfjsLib) { reject(new Error("pdf.js loaded but unavailable")); return; }
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;

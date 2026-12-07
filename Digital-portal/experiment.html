@@ -8,12 +8,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>
-    Experiment Overview | Mohan Babu University
+    Experiment Overview | Digital Library
   </title>
 
   <meta
     name="description"
-    content="Experiment overview - Data Science Laboratory, Mohan Babu University."
+    content="Experiment overview - Digital Library, Data Science Learning Portal."
   >
 
   <!-- Theme -->
@@ -28,6 +28,9 @@
         );
       }
 
+      if (localStorage.getItem("mbu-sidebar-hidden") === "1") {
+        document.documentElement.classList.add("sidebar-hidden");
+      }
     } catch (e) {}
   </script>
 
@@ -96,7 +99,7 @@
         class="brand-logo"
         aria-hidden="true">
 
-        MBU
+        DL
 
       </span>
 
@@ -104,11 +107,11 @@
       <div>
 
         <strong>
-          Mohan Babu University
+          Digital Library
         </strong>
 
         <small>
-          Data Science Laboratory
+          Data Science Learning Portal
         </small>
 
       </div>
@@ -119,6 +122,22 @@
     <!-- NAVIGATION -->
 
     <nav class="nav">
+
+      <a
+        href="dashboard.html"
+        data-nav-id="home">
+
+        <span
+          class="ico"
+          aria-hidden="true">
+
+          ⌂
+
+        </span>
+
+        Home
+
+      </a>
 
 
       <a
@@ -148,30 +167,11 @@
           class="ico"
           aria-hidden="true">
 
-          ◈
+          📚
 
         </span>
 
         Subjects
-
-      </a>
-
-
-      <!-- MODULES -->
-
-      <a
-        href="modules.html"
-        data-nav-id="modules">
-
-        <span
-          class="ico"
-          aria-hidden="true">
-
-          ❏
-
-        </span>
-
-        Modules
 
       </a>
 
@@ -184,11 +184,28 @@
           class="ico"
           aria-hidden="true">
 
-          ⚗
+          🧪
 
         </span>
 
         Experiments
+
+      </a>
+
+
+      <a
+        href="hackathon.html"
+        data-nav-id="hackathon">
+
+        <span
+          class="ico"
+          aria-hidden="true">
+
+          🏆
+
+        </span>
+
+        Hackathon
 
       </a>
 
@@ -201,7 +218,7 @@
           class="ico"
           aria-hidden="true">
 
-          ◫
+          📁
 
         </span>
 
@@ -211,18 +228,35 @@
 
 
       <a
-        href="resources.html"
-        data-nav-id="resources">
+        href="skills.html"
+        data-nav-id="skills">
 
         <span
           class="ico"
           aria-hidden="true">
 
-          ⌘
+          ★
 
         </span>
 
-        Resources
+        Skills
+
+      </a>
+
+
+      <a
+        href="career.html"
+        data-nav-id="career">
+
+        <span
+          class="ico"
+          aria-hidden="true">
+
+          🧭
+
+        </span>
+
+        Career
 
       </a>
 
@@ -235,7 +269,7 @@
           class="ico"
           aria-hidden="true">
 
-          ☺
+          👤
 
         </span>
 
@@ -645,8 +679,8 @@
 
     <footer class="footer">
 
-      © 2026 Mohan Babu University
-      · Data Science Laboratory
+      © 2026 Digital Library
+      · Data Science Learning Portal, Mohan Babu University
 
     </footer>
 
@@ -660,6 +694,8 @@
 
   <script src="js/data.js"></script>
   <script src="js/data-store.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/transfer.js"></script>
 
   <script src="js/common.js"></script>
 
@@ -678,28 +714,48 @@
   <!-- Code editor: syntax highlighting + line numbers (optional CDN) -->
   <link
     rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css"
+    integrity="sha384-zaeBlB/vwYsDRSlFajnDd7OydJ0cWk+c2OWybl3eSUf6hW2EbhlCsQPqKr3gkznT"
+    crossorigin="anonymous">
 
   <link
     rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+    href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css"
+    integrity="sha384-eZTPTN0EvJdn23s24UDYJmUM2T7C2ZFa3qFLypeBruJv8mZeTusKUAO/j5zPAQ6l"
+    crossorigin="anonymous">
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"
+    integrity="sha384-ZYmwuq4n2gOcNxMSiJ6jyTj+BbIrilr7p6dlq6q5nmSWKmsH9UU4K1qqjycMkfmR"
+    crossorigin="anonymous"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"
+    integrity="sha384-Xy+2exU6lBoT4OpUOtnQb+cUpn+nlJQEHvRobWVtwz6wIsw4oNoO7xyd/l8rYgMy"
+    crossorigin="anonymous"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"
+    integrity="sha384-o9m634t2Hy35pPNKd9Xe16ntbSw11jCOuKPDrzQGXI8k87L2JZthaA3rwmJjnF7Z"
+    crossorigin="anonymous"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/sql/sql.min.js"
+    integrity="sha384-HxXmA1hLc56V6Ja4yfcCwAprmbnS4tuvKYS0qKG3t6oxOFMflcnYq5fOnt6wVCda"
+    crossorigin="anonymous"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/r/r.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/r/r.min.js"
+    integrity="sha384-5Tka+PKM5Dr+X70epr798DzvdoAuC3pJ8Od+uq28t4zdkU4UaSV9/yAPDOV5Qmsv"
+    crossorigin="anonymous"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"
+    integrity="sha384-LjCI3E8qhhxXZvu7+FCvqx9eZYSowFvuJ7z54KsgI/BDPGKEuysqCg/vYiKHvC4Y"
+    crossorigin="anonymous"></script>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"
+    integrity="sha384-69mJoUoPPF/C7qPs6lLjvXvrt6w225+rmxWqGO3a1glVjITdnnwPQOtG9FRTd2Ni"
+    crossorigin="anonymous"></script>
 
   <!-- Interactive charts (plotly) -->
-  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"
+    integrity="sha384-cCVCZkAjYNxaYKbM8lsArLznDF/SvMFr1jcZrvOpSTCa0W40ZAdLzHCEulnUa5i7"
+    crossorigin="anonymous"></script>
 
   <script src="js/editor.js"></script>
 

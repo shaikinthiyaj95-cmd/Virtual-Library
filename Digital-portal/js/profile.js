@@ -19,7 +19,7 @@
         <div class="empty-icon" aria-hidden="true">⚠</div>
         <h3>Profile not available</h3>
         <p>The profile data could not be loaded.</p>
-        <p style="margin-top:16px"><a class="btn btn-primary" data-nav href="index.html">Back to dashboard</a></p>
+        <p style="margin-top:16px"><a class="btn btn-primary" data-nav href="dashboard.html">Back to Home</a></p>
       </div>`;
     return;
   }
@@ -68,16 +68,21 @@
   }
 
   grid.innerHTML = entries.map(([key, url]) => {
-    const isMail = url.toLowerCase().indexOf("mailto:") === 0;
+    /* Drop unsafe schemes here too (the global URL sanitizer is the
+       second line of defence): a "javascript:" social link must never
+       reach the page, even for one frame. */
+    const safe = (typeof safeUrl === "function") ? safeUrl(url, "href") : url;
+    if (!safe) return "";
+    const isMail = safe.toLowerCase().indexOf("mailto:") === 0;
     const label = LABELS[key] || key.charAt(0).toUpperCase() + key.slice(1);
     const icon = ICONS[key] || "🔗";
-    const hint = isMail ? url.slice(7) : hostOf(url);
+    const hint = isMail ? safe.slice(7) : hostOf(safe);
     const attrs = isMail
       ? ""
       : ' target="_blank" rel="noopener noreferrer"';
 
     return (
-      '<a class="social-tile" href="' + esc(url) + '"' + attrs +
+      '<a class="social-tile" href="' + esc(safe) + '"' + attrs +
       ' aria-label="' + esc(label) + ": " + esc(hint) + '"' +
       ' title="' + esc(label) + '">' +
       '<span class="social-ico" aria-hidden="true">' + esc(icon) + "</span>" +

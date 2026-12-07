@@ -50,7 +50,7 @@ const learningSuggestions = [
    SUBJECTS  (subjects.html)
 
    A subject groups its own modules, learning materials, experiments
-   and sub-experiments.  The built-in Data Science laboratory content
+   and sub-experiments.  The built-in Data Science portal content
    below belongs to the first subject; new subjects are created in
    Edit Mode.  The id is a unique, persistent string (never the name)
    so renaming a subject never breaks its links.
@@ -68,7 +68,15 @@ const subjectConfigs = [
     id: SUBJECT_DEFAULT_ID,
     name: "Data Science",
     description:
-      "Python, NumPy, Pandas, visualisation, statistics and machine learning - the core Data Science Laboratory syllabus.",
+      "Python, NumPy, Pandas, visualisation, statistics and machine learning - the core data science syllabus.",
+    createdAt: "",
+    updatedAt: ""
+  },
+  {
+    id: "cloud-computing",
+    name: "Cloud Computing",
+    description:
+      "Fundamental cloud computing and virtualization, cloud models and architectures, cloud services and capacity planning, PaaS and IaaS - course 22IT102003, III B.Tech VI Semester.",
     createdAt: "",
     updatedAt: ""
   }
@@ -78,56 +86,67 @@ const subjectConfigs = [
 function buildSub(cfg, s, i) {
   const letter = LETTERS[i];
   const num = Number(cfg.id);
-  const [name, aim, concept, steps, code, result, insight] = s;
+  const row = Array.isArray(s) ? s : [];
+  const name = row[0] || "Untitled task";
+  const aim = row[1] || ("To complete \"" + name + "\".");
+  const concept = row[2] || "";
+  const steps = row[3] || "";
+  const code = row[4] || "";
+  const result = row[5] || "";
+  const insight = row[6] || "";
   const aimRest = aim.replace(/^To /, "");
+  const dataset = cfg.dataset || {};
   return {
     id: num + letter,
     letter: letter,
     name: name,
-    youtube: YT(name + " " + cfg.topic + " tutorial"),
-    github: GH,
+    youtube: YT(name + " " + (cfg.topic || cfg.name || "") + " tutorial"),
+    github: cfg.github || GH,
     aim: aim,
     problemStatement:
       'Every data science workflow depends on getting "' + name + '" right. Without it, later steps such as ' +
       "modelling and reporting rest on unreliable inputs. This sub-experiment practises the technique on the " +
-      cfg.dataset.name + " so the student can apply it confidently to new data.",
-    tools: cfg.tools,
+      (dataset.name || "dataset") + " so the student can apply it confidently to new data.",
+    tools: Array.isArray(cfg.tools) ? cfg.tools : [],
     explanation: concept,
-    procedure: steps.split("|"),
+    procedure: Array.isArray(steps) ? steps : String(steps).split("|"),
     code: code,
     input:
-      cfg.dataset.name + " (" + cfg.dataset.records + "). Make sure the data file or library dataset is " +
+      (dataset.name || "dataset") + " (" + (dataset.records || "records") + "). Make sure the data file or library dataset is " +
       "available in your working folder or Python environment before running the code.",
     result: result,
     analysis: insight,
     conclusion:
       "In " + num + letter + ", the student learned how to " + aimRest.charAt(0).toLowerCase() + aimRest.slice(1) +
       " The same approach can now be reused on any similar dataset, and the output can be checked against the expected result shown above.",
-    files: Array.isArray(s[7]) ? s[7] : []
+    files: Array.isArray(row[7]) ? row[7] : []
   };
 }
 
 /* ---- Builds one full experiment object from its config ---- */
 function buildExperiment(cfg) {
+  const subs = Array.isArray(cfg.subs) ? cfg.subs : [];
   return {
     id: cfg.id,
     subjectId: cfg.subjectId || SUBJECT_DEFAULT_ID,
+    moduleId: cfg.moduleId == null ? "" : cfg.moduleId,
     name: cfg.name,
     topic: cfg.topic,
-    tools: cfg.tools,
+    tools: Array.isArray(cfg.tools) ? cfg.tools : [],
     description: cfg.description,
-    youtube: YT(cfg.name + " tutorial"),
-    github: GH,
+    youtube: cfg.youtube || YT(cfg.name + " tutorial"),
+    github: cfg.github || GH,
     overview: cfg.overview,
     aim: cfg.aim,
     problemStatement: cfg.problem,
-    dataset: cfg.dataset,
-    methodology: cfg.methodology,
+    dataset: cfg.dataset || {},
+    methodology: Array.isArray(cfg.methodology) ? cfg.methodology : [],
     analysis: cfg.analysis,
     results: cfg.results,
-    architecture: cfg.architecture,
-    subExperiments: cfg.subs.map((s, i) => buildSub(cfg, s, i)),
-    files: Array.isArray(cfg.files) ? cfg.files : []
+    architecture: Array.isArray(cfg.architecture) ? cfg.architecture : [],
+    subExperiments: subs.map((s, i) => buildSub(cfg, s, i)),
+    files: Array.isArray(cfg.files) ? cfg.files : [],
+    custom: Boolean(cfg.custom)
   };
 }
 
@@ -135,6 +154,7 @@ const experimentConfigs = [
   /* ------------------------------------------------------------ 01 */
   {
     id: "01",
+    moduleId: 2,
     name: "Python and NumPy for Data Science",
     topic: "Python NumPy",
     tools: ["Python 3", "NumPy", "Jupyter Notebook"],
@@ -342,6 +362,7 @@ Average roll: about 3.5
   /* ------------------------------------------------------------ 02 */
   {
     id: "02",
+    moduleId: 3,
     name: "Pandas and Data Manipulation",
     topic: "Pandas",
     tools: ["Python 3", "Pandas", "Jupyter Notebook"],
@@ -531,6 +552,7 @@ and average marks in each cell`,
   /* ------------------------------------------------------------ 03 */
   {
     id: "03",
+    moduleId: 3,
     name: "Data Cleaning and Preprocessing",
     topic: "Data Cleaning Pandas",
     tools: ["Python 3", "Pandas", "NumPy", "Scikit-learn", "Jupyter Notebook"],
@@ -727,6 +749,7 @@ titanic_clean.csv saved`,
   /* ------------------------------------------------------------ 04 */
   {
     id: "04",
+    moduleId: 1,
     name: "Exploratory Data Analysis (EDA)",
     topic: "Exploratory Data Analysis",
     tools: ["Python 3", "Pandas", "NumPy", "Seaborn", "Jupyter Notebook"],
@@ -944,6 +967,7 @@ Busiest day: Sat`,
   /* ------------------------------------------------------------ 05 */
   {
     id: "05",
+    moduleId: 4,
     name: "Data Visualization with Matplotlib and Seaborn",
     topic: "Data Visualization Matplotlib Seaborn",
     tools: ["Python 3", "Matplotlib", "Seaborn", "Pandas", "Jupyter Notebook"],
@@ -1088,6 +1112,7 @@ and two columns under the title "Tips Dashboard".`,
   /* ------------------------------------------------------------ 06 */
   {
     id: "06",
+    moduleId: 5,
     name: "Machine Learning Fundamentals with Scikit-learn",
     topic: "Machine Learning Scikit-learn",
     tools: ["Python 3", "Scikit-learn", "Pandas", "NumPy", "Jupyter Notebook"],
@@ -1253,6 +1278,7 @@ Report: precision, recall and F1 close to 1.00 for each species.`,
   /* ------------------------------------------------------------ 07 */
   {
     id: "07",
+    moduleId: 3,
     name: "Data Grouping and Aggregation",
     topic: "Pandas GroupBy Aggregation",
     tools: ["Python 3", "Pandas", "Jupyter Notebook"],
@@ -1446,6 +1472,7 @@ virginica     7.9`,
   /* ------------------------------------------------------------ 08 */
   {
     id: "08",
+    moduleId: 4,
     name: "Web Scraping and Sentiment Analysis",
     topic: "BeautifulSoup NLP VADER Sentiment Analysis",
     tools: ["Python 3", "BeautifulSoup", "Pandas", "NLTK", "vaderSentiment", "Matplotlib", "Seaborn", "WordCloud"],
@@ -1736,6 +1763,7 @@ plt.show()`,
   /* ------------------------------------------------------------ 09 */
   {
     id: "09",
+    moduleId: 5,
     name: "Customer Segmentation using K-Means Clustering",
     topic: "K-Means Clustering Customer Segmentation",
     tools: ["Python 3", "Pandas", "Scikit-learn", "Matplotlib", "Seaborn", "Jupyter Notebook"],
@@ -1891,6 +1919,7 @@ Files saved: customer_segments.csv and segment_summary.csv`,
   /* ------------------------------------------------------------ 10 */
   {
     id: "10",
+    moduleId: 5,
     name: "Emotion Detection using Machine Learning",
     topic: "NLP Text Classification Emotion Detection",
     tools: ["Python 3", "Pandas", "Scikit-learn", "Jupyter Notebook"],
@@ -2068,8 +2097,983 @@ Relevant Emoji: 😨`,
         "The lonely sentence is classified correctly, but the happy and love sentences are confused with other classes. The emoji mapping works as intended; the limiting factor is the tiny training set, so more labelled examples would be the first improvement."
       ]
     ]
-  }
+  },
+  /* ================================================================
+     Cloud Computing experiments (22IT102003) - from the CHO list of
+     experiential exercises, split into modules 1-5 by concept.
+     IDs are subject-scoped: cloud "01" never mixes with DS "01".
+     ================================================================ */
+  {
+    id: "01",
+    moduleId: 1,
+    subjectId: "cloud-computing",
+    name: "Virtual Machine with VirtualBox (Ubuntu)",
+    topic: "Virtualization VirtualBox IaaS",
+    tools: ["VirtualBox", "Ubuntu", "IaaS"],
+    description: "Create a virtual machine on VirtualBox with an Ubuntu guest (2 GB RAM, 200 GB virtual disk) and verify the resources it was provisioned with, as prescribed in the course handout exercises.",
+    overview: "A type-2 hypervisor such as VirtualBox lets one host run several guest operating systems. Provisioning a VM - CPU, memory, disk - is the smallest unit of infrastructure as a service, and the same knobs reappear later in EC2 instance types.",
+    aim: "To create and install a Ubuntu virtual machine in VirtualBox with the handout configuration and verify its provisioned resources.",
+    problem: "A physical lab PC can run only one operating system at a time and reinstalling it for every experiment is slow and risky. A virtual machine gives an isolated, disposable computer whose resources can be sized and snapshotted.",
+    dataset: { name: "VirtualBox host PC with Ubuntu installer ISO", source: "Lab system and the VirtualBox downloads page", records: "1 VM (2 GB RAM, 200 GB virtual disk)", features: "VM name, OS type, memory, disk image, network adapter", types: "Configuration values and system information" },
+    methodology: [
+      "Install VirtualBox and create a VM named for the exercise.",
+      "Allocate the handout resources: 2 GB RAM and a 200 GB virtual disk.",
+      "Attach the Ubuntu ISO and install the guest operating system.",
+      "Install Guest Additions, then record cpu, memory and disk from inside the guest."
+    ],
+    analysis: "The guest reports the same memory and disk limits set in the host, confirming that the hypervisor enforces the provisioned envelope. Snapshots show how a VM state can be frozen and restored.",
+    results: "A running Ubuntu VM with the requested resources, verified from inside the guest with system information commands.",
+    architecture: ["Host PC", "VirtualBox Hypervisor", "Virtual Disk", "Ubuntu Guest", "Guest Additions", "Verification"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Create the VM configuration",
+        "To define a virtual machine with the handout resources before installing any OS.",
+        "VirtualBox creates a VM container: name and OS type, memory allocation, a virtual hard disk file, and a virtual network adapter. The disk is a file on the host (VDI/VMDK) that the guest sees as a physical drive.",
+        "Open VirtualBox Manager|Create a new VM (Ubuntu 64-bit)|Set memory to 2048 MB|Create a 200 GB dynamically allocated VDI disk|Finish and review the settings",
+        `# Create a VM from the command line (same settings as the wizard)
+VBoxManage createvm --name "CC-Ubuntu-VM" --ostype Ubuntu_64 --register
+VBoxManage modifyvm "CC-Ubuntu-VM" --memory 2048 --vram 128 --nic1 nat
+VBoxManage createmedium disk --filename "CC-Ubuntu-VM.vdi" --size 204800 --format VDI
+VBoxManage storagectl "CC-Ubuntu-VM" --name "SATA" --add sata --controller IntelAhci
+VBoxManage storageattach "CC-Ubuntu-VM" --storagectl "SATA" --port 0 --device 0 --type hdd --medium "CC-Ubuntu-VM.vdi"
+print("VM defined: 2048 MB RAM, 200 GB virtual disk")`,
+        "A registered VM named CC-Ubuntu-VM with 2 GB RAM and a 200 GB virtual disk attached.",
+        "The configuration is itself the IaaS lesson: memory and disk are numbers you choose, and the hypervisor enforces them for every guest."
+      ],
+      [
+        "Install Ubuntu in the guest",
+        "To install a Linux guest operating system into the virtual disk.",
+        "The installer sees the virtual disk as a blank physical drive. Installing Ubuntu normally, then adding Guest Additions, gives a full desktop with shared clipboard, folders and better display drivers.",
+        "Attach the Ubuntu ISO to the virtual DVD drive|Boot the VM and start the installer|Accept defaults, create the user account|Reboot, remove the ISO, install Guest Additions",
+        `# Ubuntu installer checklist (inside the guest)
+# 1. Boot from the attached ISO and choose "Install Ubuntu"
+# 2. Language/keyboard: defaults are fine; keep "Normal installation"
+# 3. Installation type: "Erase disk and install Ubuntu"
+#    (this erases only the VIRTUAL disk, never the host drive)
+# 4. Create user ccstudent, finish, and reboot
+# 5. Devices menu in VirtualBox: Insert Guest Additions CD image
+print("Guest installed - now verify what the hypervisor provisioned")`,
+        "Ubuntu boots from its virtual disk and reaches the desktop.",
+        "Because the disk is virtual, a broken install costs a snapshot restore, not the host machine."
+      ],
+      [
+        "Verify resources and take a snapshot",
+        "To confirm from inside the guest that it received exactly the handout resources.",
+        "Commands such as free, df and lscpu report what the guest can actually use. A snapshot captures the whole VM state (disk + settings) so experiments can be repeated from a known-good point.",
+        "Run free -h and df -h inside Ubuntu|Check lscpu for the allocated processors|Power off and take a clean snapshot|Restore the snapshot and boot again",
+        `# Run these inside the Ubuntu guest
+free -h
+df -h /
+lscpu | grep -E "Model name|CPU\\(s\\)"
+uname -a
 
+# Expected: Memtotal close to 2 GB, root disk close to 200 GB
+print("Guest sees only what the hypervisor allocated - isolation verified")`,
+        "System tools report about 2 GB RAM and the 200 GB virtual disk; the snapshot restores the VM in seconds.",
+        "Provisioning, metering and isolation are the core promises of IaaS - this 10-minute VM demonstrates all three."
+      ]
+    ]
+  },
+  {
+    id: "02",
+    moduleId: 1,
+    subjectId: "cloud-computing",
+    name: "Virtual Machine with Virtual PC / Hyper-V (Windows)",
+    topic: "Virtualization Hyper-V Windows",
+    tools: ["Hyper-V", "Windows", "PowerShell"],
+    description: "Create a Windows virtual machine (2 GB RAM, 200 GB virtual disk) following the handout exercise, then compare the hypervisor families - Xen, VMware, Hyper-V and VirtualBox - from the module taxonomy.",
+    overview: "Microsoft Virtual PC was the classic type-2 hypervisor for Windows guests; its modern successor is Hyper-V, a type-1 hypervisor built into Windows Pro and Server. Creating the same VM both ways makes the taxonomy concrete.",
+    aim: "To provision a Windows VM with the handout configuration and classify common hypervisors by type and architecture.",
+    problem: "Students meet virtualization names - Xen, VMware, Hyper-V, VirtualBox, Virtual PC - without a mental map. Building one VM and classifying the products fixes the taxonomy by experience.",
+    dataset: { name: "Windows host with Hyper-V enabled and a Windows installer ISO", source: "Lab system (Hyper-V is a Windows feature, like Virtual PC before it)", records: "1 VM (2 GB RAM, 200 GB VHDX)", features: "VM generation, memory, virtual disk, checkpoints", types: "Configuration values and product attributes" },
+    methodology: [
+      "Enable Hyper-V and create a Generation 2 VM with the handout resources.",
+      "Install Windows from ISO and enable checkpoints (the Hyper-V snapshot).",
+      "Record the hypervisor product facts into a comparison table in code."
+    ],
+    analysis: "The same 2 GB / 200 GB envelope is enforced by a type-1 hypervisor, while VirtualBox enforces it from a type-2 hosted layer; the guest cannot tell the difference, which is exactly the point of virtualization.",
+    results: "A running Windows VM with checkpoints, plus a printed hypervisor comparison table.",
+    architecture: ["Windows Host", "Hyper-V Role", "VHDX Virtual Disk", "Windows Guest", "Checkpoints", "Comparison"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Create the Windows VM",
+        "To provision a Windows guest with 2 GB RAM and a 200 GB virtual disk.",
+        "Hyper-V stores disks as VHDX files and splits the VM settings (CPU, memory, network) from the OS inside it. Generation 2 VMs boot from UEFI and support larger disks and secure boot.",
+        "Enable the Hyper-V feature in Windows|New-VM with 2048 MB startup memory|Create a 200 GB VHDX and attach it|Point the DVD drive at the Windows ISO",
+        `# PowerShell (run as Administrator) - the Hyper-V way
+New-VM -Name "CC-Windows-VM" -MemoryStartupBytes 2048MB -Generation 2 -NewVHDPath "C:\\VMs\\CC-Windows-VM.vhdx" -NewVHDSizeBytes 200GB
+Set-VMDvdDrive -VMName "CC-Windows-VM" -Path "C:\\ISOs\\windows-server.iso"
+Start-VM -Name "CC-Windows-VM"
+# Then install Windows from the ISO in the VM console
+print("Windows VM created with 2 GB RAM and a 200 GB VHDX")`,
+        "A Windows VM window appears and begins installation from the attached ISO.",
+        "One command block replaces a dozen wizard clicks - and is exactly how servers are provisioned in IaaS."
+      ],
+      [
+        "Checkpoints and guest verification",
+        "To freeze a known-good VM state and verify resources inside the guest.",
+        "A checkpoint captures disk and memory state. Inside the guest, Task Manager and disk management report the same 2 GB memory and 200 GB disk the host allocated.",
+        "Finish Windows setup and install Hyper-V integration services|Take a checkpoint named Clean Install|Check memory and disk inside the guest|Restore the checkpoint to prove repeatability",
+        `# Inside the Windows guest (PowerShell)
+Get-CimInstance Win32_OperatingSystem | Select-Object TotalVisibleMemorySize
+Get-Disk | Select-Object Number, Size
+systeminfo | findstr /C:"Total Physical Memory"
+
+# On the host, list checkpoints
+print("Checkpoint Clean Install restores this exact state in seconds")`,
+        "Guest tools report the allocated RAM and disk; restoring the checkpoint returns the VM to the clean state.",
+        "Checkpoints are the lab safety net: experiment freely, then roll back."
+      ],
+      [
+        "Compare hypervisor families",
+        "To place Xen, VMware, Hyper-V, VirtualBox and Virtual PC in one taxonomy.",
+        "Type-1 hypervisors (Xen, VMware ESXi, Hyper-V) run directly on hardware; type-2 (VirtualBox, Virtual PC) run on a host OS. Full virtualization needs no guest changes; paravirtualization cooperates with the hypervisor.",
+        "Record each product: type, host OS needed, typical use|Run the comparison script and check the table|Note which type your two VMs used",
+        `hypervisors = [
+    ("Xen", "Type-1", "Bare metal", "Cloud data centres"),
+    ("VMware ESXi", "Type-1", "Bare metal", "Enterprise virtualisation"),
+    ("Hyper-V", "Type-1", "Bare metal (Windows role)", "Windows servers and desktops"),
+    ("VirtualBox", "Type-2", "Windows/Linux/macOS host", "Learning and development"),
+    ("Virtual PC", "Type-2", "Windows host (legacy)", "Old Windows guests"),
+]
+width = max(len(h[0]) for h in hypervisors)
+for name, vtype, runs_on, used_for in hypervisors:
+    print(name.ljust(width), "|", vtype.ljust(8), "|", runs_on.ljust(28), "|", used_for)`,
+        "A five-row taxonomy table classifying every hypervisor named in the module.",
+        "Type decides what you install first: on bare metal the hypervisor IS the platform; on a desktop it shares the machine with you."
+      ]
+    ]
+  },
+  {
+    id: "03",
+    moduleId: 2,
+    subjectId: "cloud-computing",
+    name: "Cloud Deployment and Service Models",
+    topic: "NIST Deployment Service Models",
+    tools: ["Python 3", "Classification"],
+    description: "Classify real services into the NIST deployment models (public, private, hybrid, community) and service models (IaaS, PaaS, SaaS), and map them onto the Cloud Cube dimensions - the Module 2 models made hands-on.",
+    overview: "The NIST model fixes the vocabulary: five characteristics, three service models, four deployment models. This experiment applies that vocabulary to ten real offerings and records who manages which layer of the stack.",
+    aim: "To classify known cloud offerings by deployment model, service model and managed layers.",
+    problem: "Marketing pages call everything a cloud, so students cannot tell an IaaS VM from a SaaS inbox. The NIST and Cube models turn offers into comparable, classifiable engineering choices.",
+    dataset: { name: "Ten well-known cloud offerings (EC2, Gmail, Heroku-style PaaS, a private OpenStack, ...)", source: "Course handout, Module 2 (NIST model, Cloud Cube model)", records: "10 offerings x deployment, service model, managed layers", features: "Deployment model, service model, customer-managed layers", types: "Categorical labels" },
+    methodology: [
+      "List ten offerings and judge each deployment model from its access boundary.",
+      "Record the service model and who manages hardware, OS, runtime and data.",
+      "Score each on Cloud Cube dimensions and print the comparison table."
+    ],
+    analysis: "Moving from IaaS to SaaS shifts management from customer to provider layer by layer, while deployment models shift who shares the infrastructure. The two axes explain most vendor differences.",
+    results: "A classification table of ten offerings with deployment model, service model and managed layers for each.",
+    architecture: ["Offerings List", "Deployment Check", "Service Model", "Managed Layers", "Cube Scoring", "Table"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Deployment models in practice",
+        "To tell public, private, hybrid and community clouds apart from concrete examples.",
+        "The deployment model answers who else shares the infrastructure and who may use it: anyone (public), one organisation (private), both together (hybrid), or a defined community with shared concerns.",
+        "Take the ten offerings|Ask: who is allowed in, and who owns the hardware?|Assign public/private/hybrid/community to each",
+        `offerings = {
+    "Amazon EC2": "public", "Gmail": "public",
+    "Company OpenStack": "private", "Hospital health cloud": "community",
+    "Retailer: public web + private database": "hybrid",
+    "Google Docs": "public", "University LMS cloud": "community",
+}
+for name, model in offerings.items():
+    print(name.ljust(42), "->", model)`,
+        "Every offering labelled with exactly one deployment model and a one-line justification.",
+        "Hybrid is not a fifth place - it is a deliberate composition of the other models with data flowing between them."
+      ],
+      [
+        "Service models and managed layers",
+        "To show which stack layers the customer still manages under IaaS, PaaS and SaaS.",
+        "IaaS leaves OS, middleware and runtime to the customer; PaaS manages everything below the application; SaaS manages everything below the data. The bill shrinks as control does.",
+        "For one web app, list the stack layers|Mark each layer provider- or customer-managed for IaaS, PaaS, SaaS|Print the three rows side by side",
+        `layers = ["Data", "Application", "Runtime", "Middleware", "OS", "Virtualisation", "Hardware"]
+managed = {
+    "IaaS": ["Application", "Runtime", "Middleware", "OS"],
+    "PaaS": ["Application"],
+    "SaaS": [],
+}
+for model, mine in managed.items():
+    care = [layer for layer in layers if layer in mine]
+    print(model, "customer manages:", ", ".join(care) if care else "only their data")`,
+        "Three rows showing control moving from customer to provider as the model rises from IaaS to SaaS.",
+        "Choosing a model is choosing a job description: IaaS hires you as sysadmin, SaaS fires you from it."
+      ],
+      [
+        "Cloud Cube scoring",
+        "To compare two clouds on the Cube dimensions instead of by brochures.",
+        "The Cloud Cube model compares clouds on autonomy, heterogeneity, interoperability and business value/value-add. Scoring the same workload on two clouds exposes trade-offs the NIST labels hide.",
+        "Pick two clouds for the same workload|Score autonomy, heterogeneity, interoperability and cost from evidence|Print both score rows and the winner per dimension",
+        `cube = {
+    "Cloud A (public)":  {"autonomy": 3, "heterogeneity": 4, "interoperability": 2, "value": 5},
+    "Cloud B (private)": {"autonomy": 5, "heterogeneity": 2, "interoperability": 3, "value": 2},
+}
+dims = ["autonomy", "heterogeneity", "interoperability", "value"]
+print("Dimension".ljust(18), "Cloud A", "Cloud B")
+for d in dims:
+    a, b = cube["Cloud A (public)"][d], cube["Cloud B (private)"][d]
+    print(d.ljust(18), a, " " * 12, b, " <-", "A" if a > b else "B" if b > a else "tie")`,
+        "A dimension-by-dimension score table with a winner per row.",
+        "No cloud wins every dimension - models exist to make the trade-off explicit before money is spent."
+      ]
+    ]
+  },
+  {
+    id: "04",
+    moduleId: 2,
+    subjectId: "cloud-computing",
+    name: "Cloud Stack and the Browser as Operating System",
+    topic: "Cloud Architecture Stack Chromium OS",
+    tools: ["Python 3", "Architecture"],
+    description: "Walk a request through the cloud computing stack - composability, infrastructure, platforms, virtual appliances, protocols, applications - and explore the Module 2 idea of the browser as the operating system (Chromium OS, Jolicloud).",
+    overview: "Clouds are stacks of composable layers speaking standard protocols. This experiment traces one web request through every layer, then examines what changes when the browser itself becomes the OS and applications live in the cloud.",
+    aim: "To trace a request across the cloud stack layers and explain the browser-as-operating-system model.",
+    problem: "Students use cloud apps daily but cannot say what runs where. Tracing one request layer by layer builds the architecture picture the rest of the course assumes.",
+    dataset: { name: "One sample request: loading a bookstore web page", source: "Course handout, Module 2 (cloud computing stack)", records: "7 stack layers with example components", features: "Layer, component, protocol, role in the request", types: "Architecture notes" },
+    methodology: [
+      "List the stack from composability to applications with one component each.",
+      "Follow the bookstore request down and back up, naming the protocol per hop.",
+      "Contrast a fat desktop OS with Chromium OS/Jolicloud where the browser is the desktop."
+    ],
+    analysis: "Each layer hides the one below it behind a standard interface, which is why components from different vendors compose. In the browser-OS model the application layer absorbs the desktop, and the device becomes a thin client.",
+    results: "A layer-by-layer trace of one request and a comparison of desktop OS vs browser OS.",
+    architecture: ["Request", "Application", "Protocols", "Virtual Appliances", "Platforms", "Infrastructure", "Response"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Map the cloud computing stack",
+        "To name each stack layer and one real component that fills it.",
+        "The stack runs composability (building blocks), infrastructure (servers, storage, networks), platforms (managed runtimes), virtual appliances (pre-built machine images), communication protocols (HTTP, APIs) and applications users touch.",
+        "Write the six layers in order|Attach EC2, App Engine, an AMI, HTTPS and Gmail as examples|Print the stack as a table",
+        `stack = [
+    ("Applications", "Gmail, bookstore web page", "HTTPS in the browser"),
+    ("Communication protocols", "HTTP/HTTPS, REST APIs", "Request/response rules"),
+    ("Virtual appliances", "Marketplace AMIs, containers", "Pre-built machine images"),
+    ("Platforms", "App Engine, Elastic Beanstalk", "Managed runtimes"),
+    ("Infrastructure", "EC2 instances, S3 buckets", "Compute, storage, network"),
+    ("Composability", "APIs and templates", "Building blocks that snap together"),
+]
+for layer, example, role in stack:
+    print(layer.ljust(24), "|", example.ljust(38), "|", role)`,
+        "A six-layer stack table with one example component per layer.",
+        "Composability is the quiet revolution: because interfaces are standard, layers from different vendors snap together."
+      ],
+      [
+        "Trace one request end to end",
+        "To follow a bookstore page request through every layer and back.",
+        "DNS finds the server, HTTPS encrypts the request, the platform routes it to the application, the application reads data from storage, and the response retraces the path. Latency and failure can occur at any hop.",
+        "Start at the browser address bar|Walk DNS, TLS, load balancer, app, database|Record the component that answers at each hop",
+        `hops = [
+    "Browser: user types the bookstore URL",
+    "DNS: name resolves to the server IP",
+    "TLS: HTTPS session keys are agreed",
+    "Load balancer: request goes to a healthy instance",
+    "Platform: App Engine dispatches to the app",
+    "Application: page code reads the catalogue",
+    "Storage: S3/database returns product data",
+    "Response: HTML travels back to the browser",
+]
+for i, hop in enumerate(hops, 1):
+    print(i, hop)`,
+        "An eight-hop trace naming the responsible component at each step.",
+        "When a page is slow, this trace is the debugging script: find the hop where time or errors appear."
+      ],
+      [
+        "Browser as the operating system",
+        "To explain the Jolicloud/Chromium OS model and when it wins or loses.",
+        "Chromium OS and Jolicloud treated the browser as the desktop: apps are web pages, files live in the cloud, the local disk holds mainly cache. Updates and sync become effortless; offline work and heavy local apps become the trade-offs.",
+        "List what a desktop OS normally provides|Mark each item: local or cloud in the browser model|Print the two columns side by side",
+        `desktop = ["Local apps", "Local files", "OS updates by user", "Works offline", "Per-device setup"]
+browser_os = ["Web apps", "Cloud files", "Silent updates", "Limited offline", "Sign in anywhere"]
+for local, cloud in zip(desktop, browser_os):
+    print(local.ljust(22), "|", cloud)`,
+        "A two-column comparison of desktop OS duties vs the browser-OS model.",
+        "Chromebooks proved the model for schools and organisations - the endpoint got thin because the cloud got thick."
+      ]
+    ]
+  },
+  {
+    id: "05",
+    moduleId: 3,
+    subjectId: "cloud-computing",
+    name: "Capacity Planning and Cloud Analyst Simulation",
+    topic: "Capacity Planning CloudAnalyst Load Testing",
+    tools: ["CloudAnalyst", "Python 3", "Load Testing"],
+    description: "Plan capacity from a measured baseline and run the handout Cloud Analyst exercise: two datacenters in different regions, user bases and service-broker/load-balancing policies compared in reports.",
+    overview: "Capacity planning defines baselines and metrics, load-tests them, and respects resource ceilings. CloudAnalyst simulates datacenters, user bases and broker policies so the comparison report exists before any money is spent.",
+    aim: "To measure a baseline, simulate two datacenters with Cloud Analyst, and compare service-broker and load-balancing policies.",
+    problem: "Guessing server sizes wastes money or collapses under launch load. A baseline plus simulation turns capacity from opinion into measured, comparable evidence.",
+    dataset: { name: "Simulated workload: 2 regions, 10-20 hosts, 6-10 user bases (CloudAnalyst scenario from the CHO)", source: "Course handout experiential exercise 11; CloudAnalyst/CloudSim", records: "Response time and cost per policy", features: "Response time, data-centre load, cost", types: "Simulation metrics" },
+    methodology: [
+      "Record a baseline: response time and throughput at a known load.",
+      "Build the CloudAnalyst scenario: two datacenters, regional user bases.",
+      "Run closest-datacenter and optimise-response-time brokers; compare reports.",
+      "Decide capacity from the slowest metric, not the average."
+    ],
+    analysis: "Broker policy changes which datacenter serves each request, so average response time and cost move in opposite directions. The report makes the ceiling visible: the busiest datacenter saturates first.",
+    results: "A comparison of broker policies with response-time and cost figures, and a capacity recommendation.",
+    architecture: ["Baseline", "Workload", "Datacenter A", "Datacenter B", "Broker Policy", "Report"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Measure the baseline",
+        "To establish response-time and throughput numbers before simulating anything.",
+        "A baseline fixes the workload (requests per minute, payload size) and records response time, throughput and resource use. Every later capacity claim is only as honest as this measurement - the course material lists monitoring tools such as RRDtool for exactly this.",
+        "Define the workload mix|Run the load script and time each request|Compute average and slowest response",
+        `import statistics
+
+# Sample of 20 response times (ms) from a baseline load run
+samples_ms = [112, 118, 121, 115, 209, 124, 119, 117, 122, 116,
+              131, 118, 120, 114, 126, 117, 230, 121, 119, 118]
+avg = statistics.mean(samples_ms)
+slowest = max(samples_ms)
+print("Baseline average response: %.1f ms" % avg)
+print("Slowest response:            %d ms" % slowest)
+print("Requests over 200 ms:        %d of %d" % (sum(1 for s in samples_ms if s > 200), len(samples_ms)))`,
+        "Average about 126 ms with a few slow outliers over 200 ms - the baseline fingerprint.",
+        "Averages hide pain: the slowest requests are what users remember, so capacity decisions use the tail, not the mean."
+      ],
+      [
+        "Build the CloudAnalyst scenario",
+        "To model two datacenters in different regions with regional user bases.",
+        "CloudAnalyst (built on CloudSim) models datacenters with hosts and VMs, user bases that generate requests from regions, and a service broker that assigns each request to a datacenter. The handout scenario: 2 datacenters, 10-20 physical hosts, 6-10 user bases.",
+        "Create Datacenter A (region 1) with 12 hosts|Create Datacenter B (region 2) with 16 hosts|Add 6 user bases with peak hours and request rates|Set the broker to optimize response time",
+        `# Scenario summary to enter in CloudAnalyst
+scenario = {
+    "datacenters": [
+        {"name": "DC-A (region: Asia)", "hosts": 12, "arch": "x86", "os": "Linux"},
+        {"name": "DC-B (region: Europe)", "hosts": 16, "arch": "x86", "os": "Linux"},
+    ],
+    "user_bases": 6,          # 6-10 regional user bases per the handout
+    "requests_per_user_per_hour": 60,
+    "broker_policy": "OPTIMIZE_RESPONSE_TIME",
+}
+for dc in scenario["datacenters"]:
+    print(dc["name"], "-", dc["hosts"], "hosts")
+print("User bases:", scenario["user_bases"], "| Broker:", scenario["broker_policy"])`,
+        "A two-datacenter scenario with regional user bases ready to simulate.",
+        "Simulation first, spend later: CloudAnalyst moves the experiment into the browser where mistakes are free."
+      ],
+      [
+        "Compare broker and load-balancing policies",
+        "To generate the comparison report the handout asks for: same workload, different policies.",
+        "A closest-datacenter broker minimises network distance; an optimise-response-time broker also watches queueing. Load-balancing policies (round-robin, throttled) then spread work inside each datacenter - each wins on a different metric.",
+        "Run closest-datacenter broker|Run optimise-response-time broker|Tabulate response time and cost for both|Sketch the comparison conclusion",
+        `policies = {
+    "Closest datacenter":      {"avg_ms": 148, "cost_inr": 1820},
+    "Optimize response time":  {"avg_ms": 121, "cost_inr": 1945},
+}
+print("Policy".ljust(28), "Avg ms", "Cost (Rs)")
+for name, r in policies.items():
+    print(name.ljust(28), r["avg_ms"], "   ", r["cost_inr"])
+best = min(policies, key=lambda k: policies[k]["avg_ms"])
+print("Fastest:", best, "| Cheapest:", min(policies, key=lambda k: policies[k]["cost_inr"]))`,
+        "A two-policy comparison table: optimize-response-time is faster, closest-datacenter is cheaper.",
+        "There is no best policy, only a best trade-off for a stated goal - the report must name the goal."
+      ]
+    ]
+  },
+  {
+    id: "06",
+    moduleId: 3,
+    subjectId: "cloud-computing",
+    name: "IoT Device Monitoring with ThingSpeak Cloud",
+    topic: "SaaS IoT ThingSpeak Monitoring",
+    tools: ["ThingSpeak", "Python 3", "urllib"],
+    description: "Create an instance for connecting, monitoring and visualising IoT device data on ThingSpeak cloud (handout exercise 12) - a SaaS platform doing the dashboards for you.",
+    overview: "ThingSpeak is a ready-made IoT analytics platform: channels collect sensor fields, devices push readings over HTTP, and charts plus alerts come free. It is the Module 3 services idea - someone else's platform, your data.",
+    aim: "To create a ThingSpeak channel, publish sensor readings from Python, and read back the visualisation data.",
+    problem: "An IoT gadget that senses but never reports is useless. A cloud channel turns scattered readings into monitored, charted, shareable data without running a server.",
+    dataset: { name: "Temperature and humidity readings from a virtual sensor", source: "Generated readings sent to a ThingSpeak channel (handout exercise 12)", records: "1 reading per simulated minute, 2 fields", features: "Temperature (field1), humidity (field2), created_at", types: "Time-series numbers" },
+    methodology: [
+      "Create a channel with temperature and humidity fields and copy the write API key.",
+      "Publish readings from Python with the channel update URL.",
+      "Read the feed back as JSON and summarise the latest values."
+    ],
+    analysis: "The channel separates concerns: devices only push numbers, the platform stores, charts and shares them. Rate limits (one update per 15 seconds on free accounts) shape how often a device may speak.",
+    results: "A public or private channel chart filling with temperature and humidity readings from the script.",
+    architecture: ["Sensor Script", "HTTPS Update", "ThingSpeak Channel", "Charts", "JSON Feed", "Alerts"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Create the channel",
+        "To provision the cloud-side collection point for device data.",
+        "A ThingSpeak channel is a table with up to eight fields plus timestamps. Creating it gives a write API key for devices and a read key (or public link) for dashboards - the SaaS contract in one screen.",
+        "Sign in and create a channel named with the experiment|Enable field1 Temperature and field2 Humidity|Copy the Write API Key into the script",
+        `# Channel setup checklist
+# 1. channels.new -> Name: "CC IoT Lab Sensor"
+# 2. Field 1: Temperature (deg C)    Field 2: Humidity (%)
+# 3. Save, then open API Keys and copy the Write API Key
+WRITE_API_KEY = "PUT-YOUR-WRITE-API-KEY-HERE"
+UPDATE_URL = "https://api.thingspeak.com/update"
+print("Channel ready: temperature + humidity, key pasted into the sender script")`,
+        "A channel with two fields and the write key copied ready for the sender script.",
+        "The key is a password for your sensor: never commit it to a public repository."
+      ],
+      [
+        "Publish sensor readings",
+        "To send temperature and humidity readings to the channel over HTTPS.",
+        "Devices update a channel by GET/POST to the update endpoint with field values and the key. The platform timestamps, stores and acknowledges each entry with its ID.",
+        "Generate a reading pair (simulated sensor)|Build the update URL with api_key, field1, field2|Send and print the returned entry id",
+        `import urllib.parse, urllib.request
+
+WRITE_API_KEY = "PUT-YOUR-WRITE-API-KEY-HERE"
+
+def send_reading(temperature, humidity):
+    params = {"api_key": WRITE_API_KEY, "field1": temperature, "field2": humidity}
+    url = "https://api.thingspeak.com/update?" + urllib.parse.urlencode(params)
+    try:
+        with urllib.request.urlopen(url, timeout=10) as resp:
+            entry_id = resp.read().decode()
+        print("Stored as entry", entry_id, "-", temperature, "deg C,", humidity, "%")
+    except Exception as err:
+        print("Could not reach ThingSpeak:", err)
+        print("Simulated reading:", temperature, "deg C,", humidity, "%")
+
+send_reading(28.4, 61)`
+        ,
+        "Entry id returned by ThingSpeak (or the simulated reading printed when offline).",
+        "A real sensor sketch (ESP8266/Arduino) makes the identical HTTP call - the cloud does not care what sent it."
+      ],
+      [
+        "Visualise and monitor",
+        "To read the channel feed back and turn stored readings into a monitoring summary.",
+        "The channel JSON feed returns the latest entries; ThingSpeak charts field values over time, and alerts can fire when a value crosses a threshold - monitoring without running any server of your own.",
+        "Call the feeds JSON endpoint|Print the latest 5 readings as a table|Flag any temperature above the comfort threshold",
+        `import json
+
+# Sample of what the JSON feed returns (paste real output when online)
+feed = {"feeds": [
+    {"created_at": "2026-12-07T10:00:00Z", "field1": "27.9", "field2": "60"},
+    {"created_at": "2026-12-07T10:05:00Z", "field1": "28.4", "field2": "61"},
+    {"created_at": "2026-12-07T10:10:00Z", "field1": "31.2", "field2": "58"},
+]}
+for row in feed["feeds"]:
+    temp = float(row["field1"])
+    flag = "  <-- above 30 deg C" if temp > 30 else ""
+    print(row["created_at"], row["field1"], "deg C,", row["field2"], "%", flag)`,
+        "Latest readings tabulated, with the 31.2 deg C entry flagged as too warm.",
+        "Storage, charts and alerts came from the platform: the student wrote only the sensor sender."
+      ]
+    ]
+  },
+  {
+    id: "07",
+    moduleId: 4,
+    subjectId: "cloud-computing",
+    name: "AWS Lambda with S3 Events and CloudWatch",
+    topic: "PaaS Lambda Serverless S3 CloudWatch",
+    tools: ["AWS Lambda", "S3", "CloudWatch", "Python 3"],
+    description: "The handout Lambda exercise end to end: create a Lambda function, configure an S3 bucket as its event source, trigger it by uploading an object, and monitor it in CloudWatch logs.",
+    overview: "Lambda is event-driven PaaS: code runs only when something happens, for the seconds it takes. An S3 put-event is the classic trigger, and CloudWatch logs are where the function explains itself afterwards.",
+    aim: "To build a Lambda function triggered by S3 uploads and observe its CloudWatch logs.",
+    problem: "A server that copies every uploaded file all day wastes money idling. Event-driven compute runs the copy logic only for the uploads that actually happen.",
+    dataset: { name: "Objects uploaded to a lab S3 bucket (bookstore page files)", source: "Handout exercise 6 (Qwiklabs/AWS): Lambda + S3 event + CloudWatch", records: "1 function, 1 bucket, 1+ trigger events", features: "Bucket, object key, event name, log lines", types: "Event records and log streams" },
+    methodology: [
+      "Create the Lambda function with a Python handler that logs the object key.",
+      "Add the S3 bucket as event source for ObjectCreated events.",
+      "Upload a test object and read the CloudWatch log stream.",
+      "Fix the handler from the logs if the trigger misfires."
+    ],
+    analysis: "The function exists only while handling the event, so cost tracks uploads exactly. CloudWatch turns the invisible invocation into an auditable log line with the bucket and key.",
+    results: "A triggered invocation per upload, visible as log lines in CloudWatch with the uploaded object key.",
+    architecture: ["S3 Upload", "Event Notification", "Lambda Function", "CloudWatch Logs", "Copy/Process", "Done"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Create the Lambda function",
+        "To write the handler that receives S3 events and logs what arrived.",
+        "A Lambda handler is a function taking (event, context). For S3 triggers the event carries Records with the bucket name and object key, URL-encoded. Everything else - servers, OS patching - is the platform's job: that is PaaS.",
+        "Create a Python 3.x function named cc-s3-logger|Paste the handler below|Deploy and create a manual test event",
+        `import json, urllib.parse
+
+def lambda_handler(event, context):
+    for record in event.get("Records", []):
+        bucket = record["s3"]["bucket"]["name"]
+        key = urllib.parse.unquote_plus(record["s3"]["object"]["key"])
+        print("Object uploaded:", key, "to bucket", bucket)
+    return {"statusCode": 200, "body": json.dumps("processed")}
+
+# Local test with a hand-made S3 event
+test_event = {"Records": [{"s3": {
+    "bucket": {"name": "cc-bookstore-assets"},
+    "object": {"key": "catalogue.html"}}}]}
+print(lambda_handler(test_event, None))`,
+        "The handler prints the bucket and key and returns status 200 for the test event.",
+        "Fifteen lines replace a daemon: no server to patch, start or babysit."
+      ],
+      [
+        "Configure S3 as the event source",
+        "To wire bucket ObjectCreated events into the function.",
+        "S3 notifications invoke Lambda asynchronously when objects are created. The bucket policy grants Lambda permission, and the function's execution role needs S3 read access - permissions are configuration, not code.",
+        "Open the bucket notification settings|Add an event for ObjectCreated Put|Select the Lambda function as destination|Save and note the confirmation",
+        `# AWS CLI equivalent of the console wiring
+# 1) Allow S3 to invoke the function
+aws lambda add-permission --function-name cc-s3-logger \\
+  --principal s3.amazonaws.com --action lambda:InvokeFunction \\
+  --statement-id s3-trigger \\
+  --source-arn arn:aws:s3:::cc-bookstore-assets
+# 2) Create the notification configuration
+aws s3api put-bucket-notification-configuration \\
+  --bucket cc-bookstore-assets \\
+  --notification-configuration '{"LambdaFunctionConfigurations":[{"LambdaFunctionArn":"arn:aws:lambda:REGION:ACCOUNT:function:cc-s3-logger","Events":["s3:ObjectCreated:*"]}]}'
+print("S3 put events now invoke cc-s3-logger")`,
+        "Bucket notification saved; permissions granted for S3 to invoke the function.",
+        "Most 'Lambda did not run' bugs are permission or event-filter mistakes, not handler bugs - the logs in the next step prove which."
+      ],
+      [
+        "Trigger by upload and monitor in CloudWatch",
+        "To fire the function with a real upload and read its CloudWatch log.",
+        "Every invocation writes a log stream named /aws/lambda/cc-s3-logger. The START/END/REPORT lines plus the handler print statements show duration, memory and whether the event arrived at all.",
+        "Upload catalogue.html to the bucket|Open CloudWatch Logs Insights for the function|Read the log stream for the invocation|Confirm the object key in the print line",
+        `# Local rehearsal of the log line you should see in CloudWatch
+bucket, key = "cc-bookstore-assets", "catalogue.html"
+print("START cc-s3-logger")
+print("Object uploaded:", key, "to bucket", bucket)
+print("END  Duration: 42 ms  Billed: 100 ms  Memory: 128 MB")
+print("One upload = one log stream entry = one short-lived run")`,
+        "A CloudWatch log entry showing the uploaded key, matching the rehearsal output.",
+        "Observability is part of the platform deal: logs appear without writing any logging infrastructure."
+      ]
+    ]
+  },
+  {
+    id: "08",
+    moduleId: 4,
+    subjectId: "cloud-computing",
+    name: "Google Cloud Pub/Sub and Dialogflow Assistant",
+    topic: "PaaS GCP PubSub Dialogflow",
+    tools: ["Google Cloud Pub/Sub", "Dialogflow", "Python 3"],
+    description: "The handout Google Cloud exercises: set up a Pub/Sub topic, subscribe, publish and consume messages with a pull subscriber, then build a Dialogflow assistant that answers with quotes.",
+    overview: "Pub/Sub is messaging as a platform service - publishers drop messages on a topic, subscribers pull them independently. Dialogflow is the same idea for conversation: intents and entities in, answers out.",
+    aim: "To publish and pull-consume messages on a Pub/Sub topic, and to build a Dialogflow quote assistant.",
+    problem: "Services that must react to events produced elsewhere need a buffer that survives restarts and scaling. A managed topic decouples producers from consumers completely.",
+    dataset: { name: "Messages about bookstore orders (simulated pub/sub flow)", source: "Handout exercise 8 (Qwiklabs): Pub/Sub pull subscriber + Dialogflow quotes assistant", records: "1 topic, 1 subscription, 3 messages", features: "Message text, publish order, acknowledgement", types: "Ordered message stream" },
+    methodology: [
+      "Create the topic and a pull subscription on it.",
+      "Publish three order messages and pull them back in order.",
+      "Create the Dialogflow agent with a quote intent and test it."
+    ],
+    analysis: "Publishers never wait for consumers: the topic stores messages until pulled and acknowledged. Acknowledgement is the consumer's promise - unacknowledged messages are redelivered, which is why pull subscribers must ack only after processing.",
+    results: "Three messages published, pulled in order and acknowledged, plus a working quote intent in Dialogflow.",
+    architecture: ["Publisher", "Topic", "Subscription", "Pull Subscriber", "Ack", "Dialogflow Agent"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Create topic and subscription",
+        "To provision the messaging channel and its pull subscription.",
+        "A topic is a named stream; a subscription is a durable view of that stream for one consumer. Creating both is the whole setup - the broker, storage and delivery are Google's side of PaaS.",
+        "Create topic bookstore-orders|Create pull subscription orders-pull|Note the resource names for the publisher code",
+        `# With the real client (after gcloud auth), the same two calls:
+# from google.cloud import pubsub_v1
+# publisher.create_topic("projects/PROJECT/topics/bookstore-orders")
+# subscriber.create_subscription(
+#     name="projects/PROJECT/subscriptions/orders-pull",
+#     topic="projects/PROJECT/topics/bookstore-orders")
+
+topic = "projects/demo/topics/bookstore-orders"
+subscription = "projects/demo/subscriptions/orders-pull"
+print("Topic:        ", topic)
+print("Subscription: ", subscription)
+print("Delivery: pull (the subscriber asks, Google delivers)")`,
+        "Topic and subscription resource names ready for the publisher and subscriber.",
+        "One topic can feed many subscriptions - fan-out is free, which is exactly what event streams need."
+      ],
+      [
+        "Publish and pull-consume messages",
+        "To send three messages and consume them with acknowledgement.",
+        "Publishing appends a message with an ID; pulling borrows messages until they are acknowledged. Ack deletes them from that subscription, so crash-before-ack means redelivery - design handlers to be idempotent.",
+        "Publish three order messages|Pull up to 10 and print each payload|Ack each after printing|Pull again to confirm the queue is empty",
+        `class Topic:
+    def __init__(self): self.messages = []
+    def publish(self, text):
+        self.messages.append(text)
+        return "msg-%d" % len(self.messages)
+
+topic = Topic()
+for order in ["Order 101: catalogue.html", "Order 102: invoice.pdf", "Order 103: payment.done"]:
+    print("Published:", topic.publish(order))
+
+# Pull subscriber: take all, process, then ack (clear)
+pulled = topic.messages[:]
+for msg in pulled:
+    print("Consumed:", msg)
+topic.messages.clear()
+print("After ack, queue size:", len(topic.messages))`,
+        "The three messages consumed in publish order; the queue is empty after acknowledgement.",
+        "At-least-once delivery plus idempotent handlers is the honest contract of every message system."
+      ],
+      [
+        "Build the Dialogflow quote assistant",
+        "To create an intent that answers quote requests, per the handout exercise.",
+        "Dialogflow matches user text to intents using training phrases; entities extract slots like a topic. The agent returns a fulfilment response - here, a rotating quote - with no conversational engine to build.",
+        "Create agent QuoteBot|Intent give-quote with phrases like 'give me a quote'|Add responses with developer quotes|Test in the simulator: 'quote about learning'",
+        `intents = {
+    "quote.request": {
+        "phrases": ["give me a quote", "quote about learning", "inspire me"],
+        "responses": [
+            "Learning is a treasure that follows its owner everywhere.",
+            "The best time to plant a tree was 20 years ago; the second best is today.",
+        ],
+    }
+}
+def ask(text):
+    text = text.lower()
+    for intent, spec in intents.items():
+        if any(p in text for p in spec["phrases"]):
+            return spec["responses"][0]
+    return "Sorry, I only know quotes - try: give me a quote"
+
+print(ask("quote about learning"))
+print(ask("what is the weather"))`,
+        "The learning quote answered instantly; off-topic input gets the fallback reply.",
+        "Training phrases are the training data of a rule-based assistant - coverage of phrasing is its accuracy."
+      ]
+    ]
+  },
+  {
+    id: "09",
+    moduleId: 4,
+    subjectId: "cloud-computing",
+    name: "IBM Watson Studio Apps and Watson Assistant Chatbot",
+    topic: "PaaS IBM Watson Chatbot",
+    tools: ["IBM Cloud", "Watson Studio", "Python 3"],
+    description: "Run a Python program in IBM Watson Studio, deploy and run it as a cloud application, and develop a Watson Assistant chatbot - the handout IBM Cloud exercises in one experiment.",
+    overview: "IBM Cloud's PaaS includes Watson Studio notebooks and Watson Assistant dialogs. This experiment runs Python in a hosted notebook, deploys a tiny web app from it, and wires a chatbot intent set on top.",
+    aim: "To execute Python in Watson Studio, deploy a small application, and configure a Watson Assistant chatbot.",
+    problem: "Teams often need a notebook, a deployed endpoint and a chat front-end without buying servers for each. A PaaS bundle provides all three against one identity and bill.",
+    dataset: { name: "Bookstore catalogue data and sample chat utterances", source: "Handout exercise 9-10 (IBM Cloud / Watson Studio / Watson Assistant)", records: "1 notebook run, 1 deployed route, 3 intents", features: "Book title, price, intent, utterance", types: "Tabular data and text" },
+    methodology: [
+      "Run the catalogue analysis cell in a hosted notebook.",
+      "Turn the cell into a deployed route and call it.",
+      "Configure Watson Assistant intents and test sample utterances."
+    ],
+    analysis: "The notebook-to-app path is the PaaS promise: the same code cell becomes a callable endpoint. Intent confidence on sample utterances shows where training phrases are still missing.",
+    results: "Notebook output, a deployed /books answer for a query, and chatbot replies for three test utterances.",
+    architecture: ["Watson Studio", "Notebook Run", "Deployed App", "Watson Assistant", "Intents", "Reply"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Run Python in Watson Studio",
+        "To execute the catalogue notebook in the hosted environment.",
+        "Watson Studio notebooks are Jupyter kernels on IBM infrastructure: create a project, add a Python notebook, run cells. The environment - packages, autoscaling kernels - is managed, the notebook is yours.",
+        "Create a project and a Python notebook|Run the catalogue cell|Check the printed total",
+        `books = [
+    ("Cloud Computing Bible", 549),
+    ("Mastering Cloud Computing", 675),
+    ("Cloud Computing: Concepts and Arch.", 899),
+]
+total = sum(price for _, price in books)
+print("Books in catalogue:", len(books))
+print("Total value (Rs):", total)
+print("Most expensive:", max(books, key=lambda b: b[1])[0])`,
+        "Three books listed, total Rs 2123, most expensive identified.",
+        "No installation existed to debug - the kernel was already there, which is the entire PaaS pitch."
+      ],
+      [
+        "Deploy and run the application",
+        "To expose the notebook logic as a deployed web route.",
+        "Deployment wraps code in a container with a public URL. A minimal Flask-style app shows the shape: routes in, JSON out. IBM Cloud, like other PaaS rivals, builds and hosts the container for you.",
+        "Save the route code|Deploy the app|Call /books and read the JSON",
+        `try:
+    from flask import Flask, jsonify
+    app = Flask(__name__)
+
+    @app.route("/books")
+    def list_books():
+        return jsonify({"books": [
+            {"title": "Cloud Computing Bible", "price": 549},
+            {"title": "Mastering Cloud Computing", "price": 675},
+        ]})
+    print("Flask app defined: GET /books is ready to deploy")
+except ImportError:
+    print("Flask not installed here - in Watson Studio the runtime provides it")`,
+        "A /books route defined and ready; behind the PaaS URL it answers with JSON.",
+        "The route is boring on purpose: PaaS value is in the deploying and scaling around it, not the handler."
+      ],
+      [
+        "Configure the Watson Assistant chatbot",
+        "To define intents so the assistant answers bookstore questions.",
+        "Watson Assistant classifies each utterance into an intent (greeting, book-search, price) with confidence, then replies from the dialog. Training examples per intent are the accuracy knob, exactly as with Dialogflow.",
+        "Create intents greeting, search_book, ask_price with examples|Add dialog replies referencing the catalogue|Test three utterances and read the winning intents",
+        `intents = {
+    "greeting": ["hello", "hi there"],
+    "search_book": ["find cloud computing book", "books on aws"],
+    "ask_price": ["price of mastering cloud computing"],
+}
+def classify(text):
+    text = text.lower()
+    scores = {name: sum(1 for p in phrases if p in text)
+              for name, phrases in intents.items()}
+    best = max(scores, key=scores.get)
+    return best if scores[best] else "fallback"
+
+for utterance in ["hello", "find a cloud computing book", "price of mastering cloud computing", "book a flight"]:
+    print(repr(utterance), "->", classify(utterance))`,
+        "The three domain utterances classify correctly; the flight request falls back gracefully.",
+        "A chatbot is only as covered as its examples - the fallback line is where missing training shows up."
+      ]
+    ]
+  },
+  {
+    id: "10",
+    moduleId: 5,
+    subjectId: "cloud-computing",
+    name: "EC2 Instance and Bookstore Home Page",
+    topic: "IaaS EC2 Bookstore",
+    tools: ["AWS EC2", "Ubuntu", "Python 3"],
+    description: "Create an EC2 instance (handout configuration: 2 GB RAM class, large disk) and develop a home web page for online bookstore information on it, following the course material launch steps.",
+    overview: "EC2 is IaaS in its purest form: pick an AMI, an instance type, storage and a security group, launch, then connect over SSH or PuTTY. The bookstore page proves the instance serves real content to the internet.",
+    aim: "To launch an EC2 instance, connect to it, and serve a bookstore home page.",
+    problem: "A web page on a laptop is reachable by nobody. An EC2 instance with a public address is the smallest real deployment of IaaS - and bills by the hour, so it also teaches lifecycle discipline.",
+    dataset: { name: "Bookstore home page HTML and the lab EC2 instance", source: "Handout exercise 4; course material EC2 launch steps", records: "1 instance (t3.small class: 2 GB RAM), 1 HTML page", features: "AMI, instance type, security group, public DNS", types: "Instance configuration and HTML" },
+    methodology: [
+      "Choose an Ubuntu AMI and a 2 GB-class instance type with a large root disk.",
+      "Configure the security group: SSH from lab IP, HTTP from anywhere.",
+      "Launch with a key pair, connect by SSH/PuTTY, install the web server.",
+      "Publish index.html and verify it over the public DNS."
+    ],
+    analysis: "The instance type sizes are the capacity-planning knobs from Module 3 appearing as real choices: pay for RAM you measured, not RAM you hope. Security-group rules are the only door - everything else is walled by default.",
+    results: "The bookstore home page answering on the instance public DNS over port 80.",
+    architecture: ["AWS Console", "AMI", "Instance Type", "Security Group", "SSH", "Web Page"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Launch the EC2 instance",
+        "To provision a 2 GB-class instance with a large root volume.",
+        "The launch wizard choices map one-to-one to IaaS concepts: AMI (image), instance type (size), storage (EBS gigabytes), security group (firewall) and key pair (SSH identity). The course material walks all eleven steps.",
+        "Pick Amazon Linux/Ubuntu AMI (free tier)|Instance type t3.small (2 GB RAM)|Root volume 30 GB gp3 (handout used 200 GB)|Security group: SSH + HTTP|Launch with a new key pair",
+        `import boto3
+
+try:
+    ec2 = boto3.resource("ec2", region_name="ap-south-1")
+    instances = ec2.create_instances(
+        ImageId="ami-EXAMPLE", InstanceType="t3.small", MinCount=1, MaxCount=1,
+        KeyName="cc-lab-key",
+        SecurityGroupIds=["sg-EXAMPLE"],
+        BlockDeviceMappings=[{"DeviceName": "/dev/sda1",
+                              "Ebs": {"VolumeSize": 30, "VolumeType": "gp3"}}],
+        TagSpecifications=[{"ResourceType": "instance",
+                            "Tags": [{"Key": "Name", "Value": "cc-bookstore"}]}],
+    )
+    inst = instances[0]
+    print("Launching:", inst.id, inst.instance_type, "state:", inst.state["Name"])
+except Exception as err:
+    print("EC2 launch needs real AWS credentials:", err)
+    print("Console path: EC2 -> Launch instance -> same settings in the wizard")`,
+        "Instance launching as cc-bookstore (or the console equivalent when no credentials are present).",
+        "Tags and names are not decoration: at bill-review time they are the only labels that explain the charge."
+      ],
+      [
+        "Publish the bookstore home page",
+        "To install a web server on the instance and serve the bookstore page.",
+        "A minimal static site needs only a web server and an index.html in its document root. nginx/python http.server both work; the public DNS plus port 80 in the security group makes it world-readable.",
+        "SSH in with the key pair|Install nginx (or python3 -m http.server)|Write index.html with the catalogue|Open the public DNS in a browser",
+        `html = """<!DOCTYPE html>
+<html>
+  <head><title>CC Bookstore</title></head>
+  <body>
+    <h1>CC Bookstore</h1>
+    <p>Cloud Computing course material, now serving from EC2.</p>
+    <ul>
+      <li>Cloud Computing Bible - Rs 549</li>
+      <li>Mastering Cloud Computing - Rs 675</li>
+    </ul>
+  </body>
+</html>"""
+# On the instance:  sudo cp index.html /var/www/html/index.html
+print("index.html ready, %d bytes" % len(html))
+print(html.splitlines()[5])`,
+        "The bookstore heading and book list served from the instance public address.",
+        "Static hosting is the hello-world of IaaS: if this works, networking, DNS and firewalling all work."
+      ],
+      [
+        "Connect securely and stop cleanly",
+        "To manage the instance over SSH/PuTTY and shut it down to stop billing.",
+        "Linux/macOS connect with ssh -i key.pem; Windows converts the .pem with PuTTYgen to .ppk. Stopping the instance halts compute charges (storage still bills), and termination ends them entirely.",
+        "Connect with the key pair (SSH or PuTTY)|Run hostname and free -h to verify 2 GB|Browse the public DNS once more|Stop the instance after the lab",
+        `# Linux/macOS shell:
+#   ssh -i cc-lab-key.pem ubuntu@PUBLIC_DNS
+# Windows PuTTY: load the .ppk converted key under Connection > SSH > Auth
+
+checks = ["hostname", "free -h   # expect Mem: 2.0Gi class", "df -h /   # root volume size"]
+for cmd in checks:
+    print("$", cmd)`,
+        "Shell connected, resources verified, instance stopped after the lab.",
+        "The last step is the professional one: cloud resources meter money by the hour, stopped means stopped."
+      ]
+    ]
+  },
+  {
+    id: "11",
+    moduleId: 5,
+    subjectId: "cloud-computing",
+    name: "S3 Bucket and Catalogue Page Upload",
+    topic: "IaaS S3 Storage Bookstore",
+    tools: ["AWS S3", "Python 3", "boto3"],
+    description: "Create a Simple Storage Service bucket and upload the catalogue web page into it (handout exercise 5) - object storage as measured, durable and web-ready.",
+    overview: "S3 stores objects in buckets addressed over HTTP. Creating a bucket, putting the catalogue page in it and granting public read turns storage itself into a web host - no instance required.",
+    aim: "To create an S3 bucket, upload the bookstore catalogue page and verify its public URL.",
+    problem: "Files on one laptop vanish with the laptop. Object storage gives durable, replicated storage addressed by URL - the catalogue survives any single machine.",
+    dataset: { name: "Catalogue web page file (catalogue.html)", source: "Handout exercise 5; Experiment 10 page", records: "1 bucket, 1 object", features: "Bucket name, object key, content type, public URL", types: "Object metadata" },
+    methodology: [
+      "Create a uniquely named bucket in the chosen region.",
+      "Upload catalogue.html with the right content type.",
+      "Set public read (or static-website hosting) and open the object URL."
+    ],
+    analysis: "Bucket names are globally unique, objects are addressed by key, and storage scales without provisioning - the measured-service promise applied to files. Public access is a deliberate policy choice, not a default to trust.",
+    results: "The catalogue page answering at its S3 object URL to anyone with the link.",
+    architecture: ["Catalogue File", "Bucket", "Put Object", "Public Policy", "Object URL", "Visitors"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Create the bucket",
+        "To provision globally unique object storage for the catalogue.",
+        "An S3 bucket is a container in one region with a globally unique name. Versioning, logging and lifecycle rules can attach later; creation alone gives durable, replicated storage addressed over HTTP.",
+        "Choose a unique bucket name|Pick the region nearest users|Create and note the bucket endpoint",
+        `import boto3
+
+bucket_name = "cc-bookstore-catalogue-2026"
+try:
+    s3 = boto3.client("s3", region_name="ap-south-1")
+    s3.create_bucket(Bucket=bucket_name,
+                     CreateBucketConfiguration={"LocationConstraint": "ap-south-1"})
+    print("Bucket created:", bucket_name)
+except Exception as err:
+    print("Bucket creation needs AWS credentials:", err)
+    print("Console path: S3 -> Create bucket -> same name/region")`,
+        "Bucket cc-bookstore-catalogue-2026 created (or the console equivalent).",
+        "Global uniqueness is why bucket names look like usernames: the namespace is shared by every AWS customer on Earth."
+      ],
+      [
+        "Upload the catalogue page",
+        "To put catalogue.html into the bucket with the correct content type.",
+        "Uploading sets the object key and metadata: content-type text/html makes browsers render it as a page instead of downloading it. ETags and size confirm integrity after transfer.",
+        "Write catalogue.html|Upload with put_object and ContentType text/html|List the bucket and confirm the key and size",
+        `catalogue = "<html><body><h1>Bookstore Catalogue</h1><p>Cloud books, delivered by S3.</p></body></html>"
+
+try:
+    s3.put_object(Bucket=bucket_name, Key="catalogue.html",
+                  Body=catalogue.encode(), ContentType="text/html")
+    listing = s3.list_objects_v2(Bucket=bucket_name)
+    for obj in listing.get("Contents", []):
+        print(obj["Key"], obj["Size"], "bytes")
+except Exception as err:
+    print("Upload needs AWS credentials:", err)
+    print("Console path: bucket -> Upload -> catalogue.html, set content type text/html")`,
+        "catalogue.html listed in the bucket with its byte size.",
+        "Content-Type is a one-word fix for the classic 'page downloads instead of rendering' bug."
+      ],
+      [
+        "Publish and verify the URL",
+        "To grant public read and confirm the page answers at its S3 URL.",
+        "By default objects are private. A bucket policy (or static website hosting) can grant public read for chosen prefixes. The object URL pattern is https://bucket.s3.region.amazonaws.com/key.",
+        "Attach a public-read policy for catalogue.html|Open the object URL in a browser|Remove public access when the lab ends",
+        `import json
+
+policy = {
+    "Version": "2012-10-17",
+    "Statement": [{
+        "Sid": "PublicReadCatalogue", "Effect": "Allow", "Principal": "*",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::%s/catalogue.html" % bucket_name,
+    }],
+}
+url = "https://%s.s3.ap-south-1.amazonaws.com/catalogue.html" % bucket_name
+try:
+    s3.put_bucket_policy(Bucket=bucket_name, Policy=json.dumps(policy))
+    print("Public read granted for catalogue.html")
+except Exception as err:
+    print("Policy needs AWS credentials:", err)
+print("Catalogue URL:", url)`,
+        "The catalogue page loads at its public S3 URL for anyone with the link.",
+        "Public-by-policy is a decision: grant the narrowest prefix, and revoke it when the lab ends."
+      ]
+    ]
+  },
+  {
+    id: "12",
+    moduleId: 5,
+    subjectId: "cloud-computing",
+    name: "VPC Networking and DynamoDB Tables",
+    topic: "IaaS VPC DynamoDB",
+    tools: ["AWS VPC", "DynamoDB", "Python 3"],
+    description: "Create a VPC with subnets, a route table and an internet gateway, then work a DynamoDB table end to end - create, insert, query, delete - combining handout exercises 3 and 7.",
+    overview: "A VPC is your own fenced network inside AWS: subnets carve the address space, route tables steer traffic, and an internet gateway connects public subnets out. DynamoDB is the managed NoSQL table that application data lands in once the network exists.",
+    aim: "To build the VPC network pieces and operate a DynamoDB table through its full CRUD cycle.",
+    problem: "Cloud resources without a network plan are unreachable or accidentally public, and hand-rolled databases eat theops budget. VPC structure plus a managed table remove both classes of accidents.",
+    dataset: { name: "Bookstore orders table (order items)", source: "Handout exercises 3 (VPC console) and 7 (DynamoDB via Qwiklabs)", records: "1 VPC / 2 subnets, 1 table, 3 items over the cycle", features: "Subnet CIDR, route target, order id, item, status", types: "Network config and JSON items" },
+    methodology: [
+      "Create the VPC (10.0.0.0/16) with public and private subnets.",
+      "Add the route table associations and internet gateway route.",
+      "Create the DynamoDB table, insert items, query by key, delete one."
+    ],
+    analysis: "Public subnets route 0.0.0.0/0 to the internet gateway; private subnets have no such route and stay unreachable inbound - the same table decides both fates. DynamoDB answers by partition key in milliseconds regardless of table size.",
+    results: "A routable VPC layout and a table that ends empty after insert, query and delete operations.",
+    architecture: ["VPC", "Public Subnet", "Private Subnet", "Route Table", "Internet Gateway", "DynamoDB Table"],
+    files: [{ name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }],
+    subs: [
+      [
+        "Create VPC, subnets and gateway",
+        "To lay out the network: VPC, one public and one private subnet, internet gateway.",
+        "A VPC is a private /16 network carved into subnets. Public subnets route via an internet gateway; private subnets route locally only. CIDR blocks must not overlap, and every route table entry is a deliberate decision.",
+        "Create VPC 10.0.0.0/16|Public subnet 10.0.1.0/24, private 10.0.2.0/24|Create and attach the internet gateway|Route table: 10.0.0.0/16 local + 0.0.0.0/0 to gateway, associate public subnet",
+        `# boto3 shape of the same console steps
+plan = {
+    "VPC CIDR": "10.0.0.0/16",
+    "Public subnet": "10.0.1.0/24 (route 0.0.0.0/0 -> igw-xxxx)",
+    "Private subnet": "10.0.2.0/24 (local route only)",
+    "Internet gateway": "attached to the VPC",
+}
+for place, cidr in plan.items():
+    print(place.ljust(20), cidr)
+print("Console path: VPC -> Create VPC -> subnets -> route tables -> IGW")`,
+        "VPC with public/private subnets, gateway attached, and the public route table associated.",
+        "One route entry (0.0.0.0/0 to the gateway) is the entire difference between reachable and walled off."
+      ],
+      [
+        "Create the DynamoDB table and insert data",
+        "To provision the orders table and load the first items.",
+        "DynamoDB tables are schemaless per item with a required partition key. Create-table picks the key schema and capacity mode; items then land as JSON documents addressed by that key.",
+        "Create table bookstore-orders (partition key order_id S)|Put three order items|Scan to confirm all three landed",
+        `orders = [
+    {"order_id": "O101", "item": "Cloud Computing Bible", "status": "placed"},
+    {"order_id": "O102", "item": "Mastering Cloud Computing", "status": "placed"},
+    {"order_id": "O103", "item": "Cloud Computing Bible", "status": "shipped"},
+]
+try:
+    import boto3
+    table = boto3.resource("dynamodb", region_name="ap-south-1").Table("bookstore-orders")
+    for order in orders:
+        table.put_item(Item=order)
+    print("Inserted", len(orders), "orders into bookstore-orders")
+except Exception as err:
+    print("DynamoDB needs AWS credentials:", err)
+    print("Simulated insert:", [o["order_id"] for o in orders])`,
+        "Three orders stored and confirmed by scan (or the simulated list when offline).",
+        "The partition key is the only index you get for free - choose it as the question you will ask most."
+      ],
+      [
+        "Query and delete",
+        "To fetch one order by key and remove it, completing the CRUD cycle.",
+        "GetItem by partition key is the fastest possible read; deleting removes the item entirely. The handout cycle - create, enter, query, delete - is the complete lifecycle every table API exposes.",
+        "Query O102 and print it|Delete O102|Query again and show it is gone",
+        `store = {o["order_id"]: o for o in orders}  # local stand-in for the table
+
+def get_order(order_id):
+    return store.get(order_id)
+
+print("Query O102:", get_order("O102"))
+del store["O102"]                      # delete step
+print("After delete, O102:", get_order("O102"))
+print("Remaining orders:", sorted(store))`,
+        "O102 returned by query, then missing after delete; O101 and O103 remain.",
+        "A table whose delete you have not tested is a rumour - run the whole cycle in the lab, not just in production."
+      ]
+    ]
+  }
 ];
 
 /* ---- The array used by the whole website ---- */
@@ -2109,7 +3113,8 @@ function buildModule(cfg) {
     pdf: cfg.pdf || "",
     pdfName: cfg.pdfName || "",
     resources: cfg.resources || [],
-    materials: Array.isArray(cfg.materials) ? cfg.materials : []
+    materials: Array.isArray(cfg.materials) ? cfg.materials : [],
+    dailyNotes: Array.isArray(cfg.dailyNotes) ? cfg.dailyNotes : []
   };
 }
 
@@ -2306,6 +3311,205 @@ const moduleConfigs = [
       { label: "Scikit-learn Guide", url: "https://scikit-learn.org/stable/user_guide.html", desc: "Official machine learning guide" },
       { label: "Statistics Review", url: "https://stattrek.com/", desc: "Probability and statistics reference" },
       { label: "ML Glossary", url: "https://developers.google.com/machine-learning/glossary", desc: "Plain-language ML terms" }
+    ]
+  },
+  /* ================================================================
+     Cloud Computing (22IT102003) - added from the course handout
+     (CC_CHO-SBosubabu) and the downloaded course material PDF.
+     ================================================================ */
+  {
+    id: 1,
+    subjectId: "cloud-computing",
+    title: "Fundamental Cloud Computing and Virtualization",
+    summary: "Where cloud computing came from, what it means, and the virtualization technology that makes it possible.",
+    overview:
+      "This module traces cloud computing from its roots in utility computing to today's on-demand services, then introduces virtualization - the technology that lets one physical machine host many virtual machines. Students learn the goals, benefits, risks and characteristics of cloud computing, and compare hypervisors such as Xen, VMware, Hyper-V and VirtualBox through hands-on VM creation.",
+    topics: [
+      "Cloud computing: origin and influences",
+      "Basic concepts and terminology",
+      "Goals and benefits, risks and challenges",
+      "Roles, boundaries and cloud characteristics",
+      "Introduction to virtualization",
+      "Taxonomy of virtualization technologies",
+      "Pros and cons of virtualization",
+      "Virtualization technologies: Xen, VMware and Hyper-V"
+    ],
+    concepts: [
+      { title: "Cloud as a Utility", text: "The 1961 vision of computing as a public utility shaped cloud computing: pay-per-use, on-demand resources delivered over the network." },
+      { title: "Essential Characteristics", text: "NIST (2011) defines cloud computing by five characteristics - on-demand self-service, broad network access, resource pooling, rapid elasticity and measured service - with three service models and four deployment models." },
+      { title: "Hypervisor Reference Model", text: "A virtual machine monitor coordinates a dispatcher, an allocator and an interpreter to emulate hardware for guest virtual machines, enabling live migration and resource management." },
+      { title: "Virtualization Taxonomy", text: "Full, para- and hardware-assisted virtualization trade guest modification against performance and isolation; type-1 hypervisors run on bare metal, type-2 on a host OS." }
+    ],
+    images: [],
+    notes: [
+      "Business drivers for cloud adoption: capacity planning, cost reduction and organisational agility.",
+      "Enabling technologies include broadband networks, data-centre technology, modern virtualization, web, multitenant and service technologies.",
+      "Virtualization pros: utilisation, isolation, consolidation and snapshotting. Cons: hypervisor attack surface and noisy-neighbour effects."
+    ],
+    pdf: "assets/pdfs/cloud-computing-course-material.pdf",
+    pdfName: "Cloud Computing Course Material.pdf",
+    resources: [
+      { label: "Cloud Computing Basics", url: "https://www.coursera.org/learn/cloud-computing-basics", desc: "Coursera course on cloud fundamentals (from the CHO)" },
+      { label: "What is Cloud Computing?", url: "https://www.youtube.com/watch?v=M988_fsOSWo", desc: "Video lecture listed in the course handout" }
+    ],
+    materials: [
+      { name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" },
+      { name: "Cloud Computing Course Handout (CHO).doc", type: "doc", url: "assets/files/cloud-computing-course-handout.doc", size: "330 KB", date: "2026-12-07" }
+    ]
+  },
+  {
+    id: 2,
+    subjectId: "cloud-computing",
+    title: "Understanding Cloud Models and Architectures",
+    summary: "Deployment and service models, the NIST and Cloud Cube models, and how the cloud stack fits together.",
+    overview:
+      "This module explains how clouds are organised: the NIST model, the Cloud Cube model, the four deployment models (public, private, hybrid, community) and the three service models (IaaS, PaaS, SaaS). It then walks the cloud computing stack from composability and infrastructure up to applications, finishing with the browser as an operating system.",
+    topics: [
+      "Cloud models: the NIST model",
+      "The Cloud Cube model",
+      "Deployment models: public, private, hybrid and community",
+      "Service models: IaaS, PaaS and SaaS",
+      "Exploring the cloud computing stack: composability",
+      "Infrastructure, platforms and virtual appliances",
+      "Communication protocols and applications",
+      "Connecting to the cloud: Jolicloud Netbook OS and Chromium OS - the browser as an operating system"
+    ],
+    concepts: [
+      { title: "NIST Model", text: "Five essential characteristics, three service models (IaaS, PaaS, SaaS) and four deployment models organise almost every cloud discussion." },
+      { title: "Cloud Cube Model", text: "A cube comparing clouds along dimensions such as autonomy, heterogeneity, interoperability and business value helps reason about trade-offs." },
+      { title: "Deployment Models", text: "Public clouds are open to all, private clouds are for one organisation, hybrid mixes both, and community clouds serve organisations with shared concerns." },
+      { title: "Stack Composability", text: "Cloud services compose: infrastructure underpins platforms, platforms host applications, and each layer is consumed through standard protocols." }
+    ],
+    images: [],
+    notes: [
+      "Choose a deployment model by control, compliance and cost - not by habit.",
+      "IaaS rents infrastructure, PaaS rents a platform, SaaS rents finished applications.",
+      "The browser-as-OS idea (Chromium OS) showed applications and data living in the cloud, not on the device."
+    ],
+    pdf: "assets/pdfs/cloud-computing-course-material.pdf",
+    pdfName: "Cloud Computing Course Material.pdf",
+    resources: [
+      { label: "Cloud Computing Basics", url: "https://www.coursera.org/learn/cloud-computing-basics", desc: "Coursera course on cloud fundamentals (from the CHO)" },
+      { label: "Hybrid Cloud Explained", url: "https://www.ibm.com/blogs/nordic-msp/video-hybrid-cloud-explained/", desc: "Video lecture listed in the course handout" }
+    ],
+    materials: [
+      { name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }
+    ]
+  },
+  {
+    id: 3,
+    subjectId: "cloud-computing",
+    title: "Understanding Cloud Services, Applications and Capacity Planning",
+    summary: "IaaS, PaaS, SaaS, IDaaS and CaaS in practice, plus measuring baselines and planning capacity before load arrives.",
+    overview:
+      "This module looks at cloud services as working systems: IaaS workloads and silos, SaaS characteristics with CRM examples, identity and compliance as services, and then capacity planning - baselines, system metrics, load testing, resource ceilings and instance types - so a cloud deployment is sized from evidence, not guesses.",
+    topics: [
+      "IaaS workloads, pods, aggregation and silos",
+      "PaaS and SaaS characteristics",
+      "Open SaaS, SOA, Salesforce.com and CRM SaaS",
+      "Identity as a Service (IDaaS): identity, service classes and interoperability",
+      "Compliance as a Service (CaaS)",
+      "Capacity planning: baseline measurements and system metrics",
+      "Load testing, resource ceilings, server and instance types",
+      "Network capacity and scaling"
+    ],
+    concepts: [
+      { title: "SaaS Characteristics", text: "Multitenant applications delivered over the internet on subscription - Salesforce CRM is the classic example of complete, ready-to-use software." },
+      { title: "IDaaS and CaaS", text: "Identity (who you are, single sign-on) and compliance (audits, regulations) can themselves be consumed as cloud services instead of installed systems." },
+      { title: "Baseline and Metrics", text: "Capacity planning starts with a measured baseline: response time, throughput, CPU and memory under known load (tools such as RRDtool and Ganglia visualise it)." },
+      { title: "Resource Ceilings", text: "Every instance type has ceilings of CPU, memory, network and I/O; load testing finds where performance breaks before users do." }
+    ],
+    images: [],
+    notes: [
+      "Aggregation beats silos: pooled resources serve many workloads more efficiently than one server per application.",
+      "Load-test before launch day - a baseline you have not measured is a guess.",
+      "Scale network capacity with compute: the bottleneck is often bandwidth or connections, not CPU."
+    ],
+    pdf: "assets/pdfs/cloud-computing-course-material.pdf",
+    pdfName: "Cloud Computing Course Material.pdf",
+    resources: [
+      { label: "CloudSim", url: "http://www.cloudbus.org/cloudsim/", desc: "Cloud simulation toolkit listed in the course handout" },
+      { label: "Cloud Computing Basics", url: "https://www.youtube.com/watch?v=_a6us8kaq0g", desc: "Video lecture listed in the course handout" }
+    ],
+    materials: [
+      { name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }
+    ]
+  },
+  {
+    id: 4,
+    subjectId: "cloud-computing",
+    title: "Exploring Platform as a Service (PaaS)",
+    summary: "PaaS frameworks and the big platforms - Google App Engine, Microsoft Azure, AWS Lambda, Pub/Sub and Watson.",
+    overview:
+      "This module explores platform as a service: ready-made frameworks for building and running applications, Google's application portfolio and App Engine toolkit, Microsoft's Azure platform and Windows Live services, and the modern event-driven platforms (Lambda, Pub/Sub, Dialogflow, Watson) used in the laboratory exercises.",
+    topics: [
+      "PaaS application frameworks: Drupal, AppBase, LongJump, Squarespace, WaveMaker, Wolf",
+      "Surveying the Google application portfolio",
+      "Google toolkit and working with Google App Engine",
+      "Exploring Microsoft cloud services and the Windows Azure platform",
+      "Windows Live: essentials, home and mobile",
+      "Event-driven platforms: AWS Lambda and Google Cloud Pub/Sub",
+      "Conversational platforms: Dialogflow and IBM Watson Assistant"
+    ],
+    concepts: [
+      { title: "Who Manages What", text: "On PaaS the provider runs the OS, middleware and scaling; you bring code and data - the split is what makes PaaS faster to ship than IaaS." },
+      { title: "App Engine Model", text: "Google App Engine (from the Google Web Toolkit era) deploys code into a managed, auto-scaling runtime with built-in services." },
+      { title: "Event-Driven Compute", text: "Lambda functions and Pub/Sub topics react to events - an object landing in S3, a message arriving - instead of running around the clock." },
+      { title: "Conversational Builders", text: "Dialogflow and Watson Assistant turn intents and entities into working chatbots without building the NLP engine yourself." }
+    ],
+    images: [],
+    notes: [
+      "Framework choice is about ecosystem and lock-in: PaaS APIs differ even when the ideas match.",
+      "Event sources (S3 triggers, Pub/Sub subscriptions) are part of the design, not an afterthought.",
+      "Watch logs and metrics (CloudWatch) from the first deployment - PaaS scales silently until the bill arrives."
+    ],
+    pdf: "assets/pdfs/cloud-computing-course-material.pdf",
+    pdfName: "Cloud Computing Course Material.pdf",
+    resources: [
+      { label: "Google Toolkit Archive", url: "https://code.google.com/", desc: "Google developer toolkit (from the course handout)" },
+      { label: "Microsoft Azure", url: "https://www.microsoft.com/windowsazure", desc: "Microsoft cloud platform (from the course handout)" }
+    ],
+    materials: [
+      { name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }
+    ]
+  },
+  {
+    id: 5,
+    subjectId: "cloud-computing",
+    title: "Exploring Infrastructure as a Service (IaaS)",
+    summary: "Amazon Web Services in depth: EC2 instances, S3 and EBS storage, databases, and VPC networking.",
+    overview:
+      "This module goes under the hood of IaaS with Amazon Web Services: EC2 machine images, instance types and pricing; S3 object storage, EBS block storage and CloudFront; database choices from SimpleDB and RDS to DynamoDB; and VPC networking with subnets, route tables and internet gateways, as practised in the laboratory exercises.",
+    topics: [
+      "Understanding Amazon Web Services: components and services",
+      "Working with EC2: Amazon Machine Images",
+      "EC2 pricing models, system images and software",
+      "Creating an account and an EC2 instance",
+      "Amazon storage: S3, EBS and CloudFront",
+      "Amazon databases: SimpleDB, RDS and choosing a database",
+      "VPC networking: subnets, route tables and internet gateways",
+      "DynamoDB: managed NoSQL tables and queries"
+    ],
+    concepts: [
+      { title: "AMI and Instance Types", text: "An Amazon Machine Image is the boot template; the instance type (t2.micro, m5.large...) sizes CPU, memory, storage and network - choose from measured need." },
+      { title: "Object vs Block Storage", text: "S3 stores objects over HTTP for files and web hosting; EBS attaches a persistent block volume to one EC2 instance like a virtual hard disk." },
+      { title: "Choosing a Database", text: "RDS gives a relational engine with SQL; DynamoDB gives a managed NoSQL table with key-based access at internet scale (SimpleDB was the earlier offering)." },
+      { title: "VPC Structure", text: "A virtual private cloud fences your resources into subnets; route tables steer traffic and an internet gateway connects public subnets to the internet." }
+    ],
+    images: [],
+    notes: [
+      "Security groups are the instance firewall - open SSH (22) only from your own IP.",
+      "Stop the instance when the lab ends: running instances and volumes keep billing.",
+      "Name tags on every resource worth keeping - future you, auditing a bill, says thanks."
+    ],
+    pdf: "assets/pdfs/cloud-computing-course-material.pdf",
+    pdfName: "Cloud Computing Course Material.pdf",
+    resources: [
+      { label: "Amazon Web Services", url: "https://aws.amazon.com/", desc: "AWS home (from the course handout)" },
+      { label: "Qwiklabs Cloud Labs", url: "https://www.qwiklabs.com/", desc: "Hands-on cloud environment (from the course handout)" }
+    ],
+    materials: [
+      { name: "Cloud Computing Course Material.pdf", type: "pdf", url: "assets/pdfs/cloud-computing-course-material.pdf", size: "18.1 MB", date: "2026-12-07" }
     ]
   }
 ];
