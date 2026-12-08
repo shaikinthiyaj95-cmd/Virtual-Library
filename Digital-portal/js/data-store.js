@@ -39,7 +39,7 @@
       hackathons: [],
       /* Skills the student has learned and wants to learn. Empty by
          default; managed in Edit Mode on skills.html. */
-      skills: { learned: [], toLearn: [] },
+      skills: { learned: [], toLearn: [], handsOn: [], certifications: [] },
       /* Career options created by the user. Empty by default; managed
          in Edit Mode on career.html. */
       careers: []
@@ -206,14 +206,20 @@
     };
   }
 
-  /* Skills are stored as two lists: what has been learned and what is
-     still to be learned.  Anything else (older exports, hand-edited
-     JSON) is repaired to that shape instead of blanking the page. */
+  /* Skills are stored as lists: what has been learned, what is still
+     to be learned, hands-on experience, and certifications.  Anything
+     else (older exports, hand-edited JSON) is repaired to that shape
+     instead of blanking the page. */
   function normalizeSkills(value) {
     const skills = asObject(value);
     const list = (items) => asArray(items)
       .filter((item) => item && typeof item === "object" && !Array.isArray(item));
-    return { learned: list(skills.learned), toLearn: list(skills.toLearn) };
+    return {
+      learned: list(skills.learned),
+      toLearn: list(skills.toLearn),
+      handsOn: list(skills.handsOn),
+      certifications: list(skills.certifications)
+    };
   }
 
   function normalizeState(data) {

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skills | Digital Library</title>
+  <meta name="description" content="Skills learned and skills to be learned - Digital Library, Data Science Learning Portal.">
+  <script>
+    try { var t = localStorage.getItem("mbu-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  </script>
+    <script>
+    /* Entry gate: opening an inner page directly (bookmark / file) goes
+       via the landing page (index.html) first; inside-site navigation,
+       refreshes, and arrivals from another page of the site pass through. */
+    try {
+      var ref = document.referrer || "";
+      var fromInside = /\/[^\/]+\.html($|[?#])/.test(ref);
+      if (!sessionStorage.getItem("mbu-entered") && !fromInside) {
+        sessionStorage.setItem("mbu-return-to",
+          location.pathname.split("/").pop() + location.search + location.hash);
+        location.replace("index.html");
+      }
+    } catch (e) {}
+  </script>
+<link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="page-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="site-header-main">
+      <a class="brand" href="dashboard.html" aria-label="Digital Library home">
+        <span class="brand-logo" aria-hidden="true">DL</span>
+        <span class="brand-text"><strong>Digital Library</strong><small>Data Science Learning Portal</small></span>
+      </a>
+      <nav class="nav topnav" id="sidebar" aria-label="Main navigation">
+        <a href="dashboard.html" data-nav-id="home"><span class="ico" aria-hidden="true">⌂</span> Home</a>
+        <a href="portal.html" data-nav-id="dashboard"><span class="ico" aria-hidden="true">▦</span> Dashboard</a>
+        <a href="subjects.html" data-nav-id="subjects"><span class="ico" aria-hidden="true">📚</span> Subjects</a>
+        <a href="experiments.html" data-nav-id="experiments"><span class="ico" aria-hidden="true">🧪</span> Experiments</a>
+        <a href="hackathon.html" data-nav-id="hackathon"><span class="ico" aria-hidden="true">🏆</span> Hackathon</a>
+        <a href="projects.html" data-nav-id="projects"><span class="ico" aria-hidden="true">📁</span> Projects</a>
+        <a href="skills.html" data-nav-id="skills"><span class="ico" aria-hidden="true">★</span> Skills</a>
+        <a href="career.html" data-nav-id="career"><span class="ico" aria-hidden="true">🧭</span> Career</a>
+        <a href="profile.html" data-nav-id="profile"><span class="ico" aria-hidden="true">👤</span> Profile</a>
+      </nav>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">☾</button>
+        <a class="topbar-avatar" href="profile.html" data-nav aria-label="Open profile page" title="Profile">
+          <span class="avatar" id="topAvatar" aria-hidden="true">?</span>
+        </a>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+      </div>
+    </div>
+    <div class="site-header-sub">
+      <span class="topbar-title">Skills</span>
+      <div id="topSubjectSlot"></div>
+      <span class="header-year">Academic Year 2026–27</span>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <main id="main" class="page container">
+
+      <section class="page-hero" aria-labelledby="skillsPageTitle">
+        <span class="exp-tag">DIGITAL LIBRARY</span>
+        <h1 id="skillsPageTitle">★ Skills</h1>
+        <p class="hero-lead">
+          Show what you can do two ways: <strong>hands-on</strong> work you
+          actually built, and <strong>certifications</strong> you earned —
+          plus what you have learned and what you plan to learn next.
+          Nothing is published or sent anywhere — every skill stays in
+          this browser until you export it.
+        </p>
+      </section>
+
+      <!-- TWO WAYS TO SHOW YOUR SKILLS -->
+      <section class="skill-tracks" aria-labelledby="skillTracksTitle">
+        <div class="projects-head">
+          <h2 id="skillTracksTitle">Two ways to show your skills</h2>
+        </div>
+        <p class="muted">Pick a track, then turn on Edit Mode to add your own entries to it.</p>
+        <div class="res-grid">
+          <article class="res-tile skill-track-card skill-track-hands-on">
+            <span class="skill-track-icon" aria-hidden="true">🛠️</span>
+            <h3>Hands-on</h3>
+            <p>Things you actually built or did — projects, labs, hackathons and practical work, with a link to prove it.</p>
+            <p class="skill-track-count" id="handsOnCount">0 entries</p>
+            <p><a class="btn btn-ghost" href="#handsOnSection">View hands-on ↓</a></p>
+          </article>
+          <article class="res-tile skill-track-card skill-track-certifications">
+            <span class="skill-track-icon" aria-hidden="true">🏅</span>
+            <h3>Certifications</h3>
+            <p>Credentials you earned — courses and certificates with the issuer, date and a verify link for each one.</p>
+            <p class="skill-track-count" id="certsCount">0 entries</p>
+            <p><a class="btn btn-ghost" href="#certsSection">View certifications ↓</a></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- HANDS-ON -->
+      <section class="projects-section" id="handsOnSection" aria-labelledby="skillHandsOnTitle">
+        <div class="projects-head">
+          <h2 id="skillHandsOnTitle">🛠️ Hands-on experience</h2>
+          <div class="projects-tools adm-ui" id="skillHandsOnTools">
+            <button class="btn btn-primary" type="button" id="skillAddHandsOnBtn">＋ Add hands-on</button>
+          </div>
+        </div>
+        <div id="handsOnGrid" class="grid" role="list"></div>
+        <div class="empty" id="handsOnEmpty">
+          <div class="empty-icon" aria-hidden="true">🛠️</div>
+          <h3>No hands-on entries yet</h3>
+          <p class="muted">Turn on Edit Mode and use <em>Add hands-on</em> to record a project or practical work — name, what you used, and a link to it if you have one.</p>
+        </div>
+      </section>
+
+      <!-- CERTIFICATIONS -->
+      <section class="projects-section" id="certsSection" aria-labelledby="skillCertsTitle">
+        <div class="projects-head">
+          <h2 id="skillCertsTitle">🏅 Certifications</h2>
+          <div class="projects-tools adm-ui" id="skillCertsTools">
+            <button class="btn btn-primary" type="button" id="skillAddCertsBtn">＋ Add certification</button>
+          </div>
+        </div>
+        <div id="certsGrid" class="grid" role="list"></div>
+        <div class="empty" id="certsEmpty">
+          <div class="empty-icon" aria-hidden="true">🏅</div>
+          <h3>No certifications yet</h3>
+          <p class="muted">Turn on Edit Mode and use <em>Add certification</em> to record a certificate — its issuer, when you got it, and a verify link.</p>
+        </div>
+      </section>
+
+      <section class="projects-section" aria-labelledby="skillLearnedTitle">
+        <div class="projects-head">
+          <h2 id="skillLearnedTitle">✅ Learned</h2>
+          <div class="projects-tools adm-ui" id="skillLearnedTools">
+            <button class="btn btn-primary" type="button" id="skillAddLearnedBtn">＋ Add learned skill</button>
+          </div>
+        </div>
+        <div id="learnedGrid" class="grid" role="list"></div>
+        <div class="empty" id="learnedEmpty">
+          <div class="empty-icon" aria-hidden="true">✓</div>
+          <h3>No learned skills yet</h3>
+          <p class="muted">Turn on Edit Mode and use <em>Add learned skill</em> to record what you already know.</p>
+        </div>
+      </section>
+
+      <section class="projects-section" aria-labelledby="skillToLearnTitle">
+        <div class="projects-head">
+          <h2 id="skillToLearnTitle">🎯 To be learned</h2>
+          <div class="projects-tools adm-ui" id="skillToLearnTools">
+            <button class="btn btn-primary" type="button" id="skillAddToLearnBtn">＋ Add to-learn skill</button>
+          </div>
+        </div>
+        <div id="toLearnGrid" class="grid" role="list"></div>
+        <div class="empty" id="toLearnEmpty">
+          <div class="empty-icon" aria-hidden="true">🎯</div>
+          <h3>Nothing queued yet</h3>
+          <p class="muted">Turn on Edit Mode and use <em>Add to-learn skill</em> to plan what you will learn next.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">© 2026 Digital Library · Data Science Learning Portal, Mohan Babu University</footer>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/data-store.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/transfer.js"></script>
+  <script src="js/file-store.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/skills.js"></script>
+  <!-- Edit / Admin Mode -->
+  <script src="js/admin.js"></script>
+</body>
+</html>

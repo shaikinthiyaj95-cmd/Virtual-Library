@@ -14,12 +14,13 @@ The **Online Code Lab** (Python sandbox) works either way: over `http://` it run
 
 ## Pages / routes
 
-All navigation uses plain `.html` files with query parameters (no router).
+All navigation uses plain `.html` files with query parameters (no router). Opening the project (or `index.html`) shows the **landing page** first; its **Enter Main Website** buttons take you into the site at `dashboard.html`.
 
 | Page | URL |
 |---|---|
+| Landing page (animated aurora/particle background, Data Science chart visuals, **Enter Main Website** button into the portal) | `index.html` |
 | Home (student ID card + learning-suggestion tiles) | `dashboard.html` |
-| Dashboard (landing page: welcome, library-wide stats, featured experiments, your journey counts, embedded resources) | `index.html` |
+| Dashboard (welcome, library-wide stats, featured experiments, your journey counts, embedded resources) | `portal.html` |
 | Subjects (Subject Management System: add/select/edit/delete) | `subjects.html` |
 | Experiments (asks you to select a subject first; experiments grouped by module, **+ Add Experiment**) | `experiments.html` |
 | Hackathon (empty by default; Edit Mode → **＋ Add hackathon** records a hackathon project) | `hackathon.html` |
@@ -27,12 +28,12 @@ All navigation uses plain `.html` files with query parameters (no router).
 | Skills (empty by default; **Learned** and **To be learned** lists managed in Edit Mode) | `skills.html` |
 | Career (empty by default; user-created career options managed in Edit Mode) | `career.html` |
 | Student profile (ID card + LinkedIn/GitHub/social links) | `profile.html` (or click the avatar at the top right of any page) |
-| Modules (max 5 per subject; not in the sidebar — opens when a subject is selected, listing that subject's experiments under each module) | `modules.html` |
+| Modules (max 5 per subject; not in the top bar — opens when a subject is selected, listing that subject's experiments under each module) | `modules.html` |
 | Module details (study material + PDF) | `module.html?id=1` … `module.html?id=5` |
 | Experiment overview (+ files + Code Lab) | `experiment.html?id=06` |
-| Sub-experiment (opened from an experiment's **Sub Experiments** panel — no separate sidebar item; includes its own **Online Code Lab**) | `subexperiment.html?experiment=06&sub=6A` |
+| Sub-experiment (opened from an experiment's **Sub Experiments** panel — no separate top-bar item; includes its own **Online Code Lab**) | `subexperiment.html?experiment=06&sub=6A` |
 
-Every sidebar option opens its **own dedicated page** — nothing scrolls to another section of a different page. Every content page carries the selected subject in `?subject=<id>` (see **Subjects** below). Unknown IDs (`module.html?id=99`, a bad experiment id) render a friendly “not found” page with a link back.
+Every top-bar option opens its **own dedicated page** — nothing scrolls to another section of a different page. Every content page carries the selected subject in `?subject=<id>` (see **Subjects** below). Unknown IDs (`module.html?id=99`, a bad experiment id) render a friendly “not found” page with a link back.
 
 ## Experiments
 
@@ -96,7 +97,7 @@ Digital-portal/
 │   ├── data-store.js     Persistence layer: merges saved edits with defaults, saves/loads `mbu-portal-data-v1`, migration, reset
 │   ├── zip.js            Tiny dependency-free ZIP writer/reader used by Export / Import
 │   ├── transfer.js       Export / Import a bundle (portal.json + uploaded file bytes)
-│   ├── common.js         Theme, sidebar, localStorage, subject selection + helpers ($, esc, pad2, …)
+│   ├── common.js         Theme, top navigation, animations, localStorage, subject selection + helpers ($, esc, pad2, …)
 │   ├── subjects.js       Subjects page: cards with module/experiment counts, select/open
 │   ├── index.js          Home page: ID card, hero stats, learning-suggestion tiles
 │   ├── home.js           Dashboard page: welcome stats, journey counts, featured experiments, subject tiles
@@ -158,7 +159,7 @@ The portal is organised into **subjects**. Each subject owns its own **modules**
 
 **Cloud Computing (22IT102003)** is built in from the downloaded course handout (`CC_CHO-SBosubabu`): the handout's 5 modules (the per-subject maximum), 12 experiments taken from its experiential-learning list and split into those modules, and the downloaded course material linked as study material on every module (`assets/pdfs/cloud-computing-course-material.pdf`; handout copy in `assets/files/cloud-computing-course-handout.doc`). Browsers with older saved data gain the subject automatically through the content-version upgrade (v3) without losing edits.
 
-- **Subjects page** (`subjects.html`, sidebar **Subjects**) — a card per subject showing its **module** and **experiment** counts. Cards match the existing module/experiment card style, and the currently selected subject is highlighted.
+- **Subjects page** (`subjects.html`, top bar **Subjects**) — a card per subject showing its **module** and **experiment** counts. Cards match the existing module/experiment card style, and the currently selected subject is highlighted.
 - **Selecting a subject** — click **Open** on a card (or the **Subject** switcher shown at the top of the Modules, Experiments and detail pages). The choice is remembered and carried through every link, so navigation stays inside the selected subject.
 - **Persistence** — the selected subject id is stored in the URL (`?subject=<id>`) *and* in `localStorage["mbu-selected-subject"]`. A direct refresh, a shared link (`modules.html?subject=<id>`), or returning later all load the correct subject. An unknown/deleted id falls back to the first subject instead of erroring.
 - **Adding / editing / deleting** — all subject CRUD lives in **Edit Mode** (see below): **+ Add subject** (name + optional description), **✎ edit**, **delete** with a confirmation that spells out the cascade. Duplicate names are rejected. Deleting a subject removes its modules, experiments and custom experiments together — no orphaned records — and the **last remaining subject cannot be deleted**.
@@ -254,10 +255,13 @@ To host it free: repository **Settings → Pages → Deploy from branch → main
 
 ## Skills and Career
 
-`skills.html` sits just above **Profile** in the sidebar and tracks two
-lists — **Learned** and **To be learned** — both empty by default. In
-Edit Mode you can add/edit/delete skills in either list (name, category,
-level or priority/target, an optional link, notes), and a to-learn entry
+`skills.html` sits just above **Profile** in the top bar and tracks four
+lists — **Hands-on** (projects/practical work) and **Certifications**
+(issuer, issued date, credential ID, verify link) as the two main tracks,
+plus **Learned** and **To be learned** — all empty by default. In
+Edit Mode you can add/edit/delete entries in any list (name, category or
+issuer, level or priority/target or issued/credential ID, an optional
+link, notes), and a to-learn entry
 can be moved to **Learned** with its ✓ button once you know it. Directly
 below it, `career.html` collects the **career options you create
 yourself**: title, what the role does, skills needed, a step-by-step
@@ -267,7 +271,7 @@ normal **Export / Import / Reset all** controls.
 
 ## Hackathon
 
-`hackathon.html` sits in the sidebar just before **Projects** and starts
+`hackathon.html` sits in the top bar just before **Projects** and starts
 **empty**. In Edit Mode (`?edit=1` or `Ctrl+Shift+E`), **＋ Add hackathon**
 records an entry — project name, event, date, venue/mode, team, tech
 stack, outcome, an optional project/GitHub link, and what you built.
@@ -331,7 +335,6 @@ editor chrome (borders, toolbar, output panels) uses the warm espresso tones.
   - **New built-in content vs saved edits:** `js/data-store.js` defines `CONTENT_VERSION` (currently `2`). Bump it whenever built-in experiments or modules are added. On the next page load an older saved snapshot is automatically given the built-in entries it does not contain — saved names/edits are kept — and is then stamped with the current version, so experiments deleted afterwards stay deleted. This is why experiments 07–10 show up in browsers that had already saved data; **Reset all** is not required.
   - `localStorage["mbu-selected-subject"]` – the id of the currently selected subject (also carried per link/page as `?subject=<id>`); used to restore the selection on your next visit.
   - `localStorage["mbu-theme"]` – dark/light choice. The legacy `localStorage["mbu-custom-experiments"]` list is migrated once into `mbu-portal-data-v1` and then removed.
-  - `localStorage["mbu-sidebar-hidden"]` – "1" when the sidebar is hidden on desktop via the top-bar ⇤/⇥ toggle (applied before first paint on every page); cleared back to shown when toggled again.
   - `IndexedDB["mbu-portal-files"]` – every uploaded file (materials / experiment files / module PDFs / project bytes), referenced as `mbu-blob:<id>`.
   - `localStorage["mbu-admin-pass"]` – the optional plain-text admin password (only used when the password gate is enabled; it is not a security boundary).
   - `sessionStorage["mbu-admin-session"]` – keeps Edit Mode on while you move between pages; cleared when the tab closes or you press Exit.

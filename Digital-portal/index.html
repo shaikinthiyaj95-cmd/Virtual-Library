@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital Library — Data Science Learning Portal</title>
+  <meta name="description" content="Welcome to the Digital Library, a Data Science learning portal. Study modules, run experiments in the browser Code Lab, and track your skills and career.">
+  <script>
+    try { var t = localStorage.getItem("mbu-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="landing-page">
+  <div class="page-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- No top bar on the landing page: static dark theme, full-screen animated splash. -->
+
+  <div class="main">
+    <main id="main" class="page container landing-main">
+
+
+      <!-- ANIMATION SPACE: open area at the top to watch the interactive particles -->
+      <section class="landing-animation-space" aria-label="Animated background — move your cursor through the particles">
+        <a class="landing-scroll-hint" href="#landingAbout">Scroll to explore <span aria-hidden="true">↓</span></a>
+      </section>
+
+      <!-- RELATED TO THE WEBSITE: what you will find inside -->
+      <section class="landing-about" id="landingAbout" aria-labelledby="landingAboutTitle">
+        <h2 id="landingAboutTitle">Inside the Digital Library</h2>
+        <p class="muted">A Data Science learning portal from Mohan Babu University — study, run code, and track your progress, all in your browser.</p>
+        <div class="res-grid">
+          <a class="res-tile" data-nav href="subjects.html"><span aria-hidden="true">📚</span><strong>Subjects &amp; Modules</strong><small>Concepts and study material, topic by topic</small></a>
+          <a class="res-tile" data-nav href="experiments.html"><span aria-hidden="true">🧪</span><strong>Experiments &amp; Code Lab</strong><small>Run real Python in your browser — no setup</small></a>
+          <a class="res-tile" data-nav href="skills.html"><span aria-hidden="true">★</span><strong>Skills &amp; Career</strong><small>Hands-on work, certifications, and your roadmap</small></a>
+          <a class="res-tile" data-nav href="projects.html"><span aria-hidden="true">📁</span><strong>Projects &amp; Hackathons</strong><small>Showcase what you build and compete with</small></a>
+        </div>
+      </section>
+
+      <!-- ONE LINE + THE BUTTON, AT THE VERY END -->
+      <div class="landing-bottom">
+        <p class="landing-oneline">Learn by doing: modules, browser-run Python experiments, skills and career tracking — all in one portal.</p>
+        <a class="btn btn-primary landing-enter" data-nav href="dashboard.html">Enter Main Website →</a>
+      </div>
+    </main>
+
+    <footer class="footer">© 2026 Digital Library · Data Science Learning Portal, Mohan Babu University</footer>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    initCommon("");
+    /* Static dark theme for this page only (ignores the saved theme;
+       inner pages keep their own theme toggle). */
+    document.documentElement.setAttribute("data-theme", "dark");
+    /* Entry gate handshake: inner pages send direct opens here first
+       (storing where they were headed in mbu-return-to). Point the
+       Enter buttons at that destination, and mark the visit as entered
+       on any internal link click so the gate lets the user through. */
+    try {
+      var returnTo = sessionStorage.getItem("mbu-return-to") || "";
+      if (/^[a-z0-9_-]+\.html([?#].*)?$/i.test(returnTo)) {
+        document.querySelectorAll(".landing-enter, .landing-enter-small").forEach(function (a) {
+          a.href = returnTo;
+        });
+      }
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest ? e.target.closest("a[href]") : null;
+        if (!a || a.target === "_blank") return;
+        var href = a.getAttribute("href") || "";
+        if (/^https?:\/\//i.test(href) || href.charAt(0) === "#") return;
+        try {
+          sessionStorage.setItem("mbu-entered", "1");
+          sessionStorage.removeItem("mbu-return-to");
+        } catch (err) {}
+      });
+    } catch (e) {}
+  </script>
+</body>
+</html>
