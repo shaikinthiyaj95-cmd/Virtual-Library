@@ -39,7 +39,7 @@
   if (!subjects.length) {
     app.innerHTML = hero("No subjects have been created yet.") + `
       <div class="empty">
-        <div class="empty-icon" aria-hidden="true">◈</div>
+        <div class="empty-icon" data-icon="layers" aria-hidden="true"></div>
         <h3>No subjects yet</h3>
         <p>Turn on Edit Mode and use “+ Add subject” to create the first subject.</p>
       </div>`;
@@ -56,7 +56,7 @@
     return `
       <article class="card subject-card${active ? " active" : ""}" style="--i:${i}" data-id="${esc(s.id)}">
         <div class="card-top">
-          <span class="exp-tag">${active ? "◈ ACTIVE SUBJECT" : "SUBJECT"}</span>
+          <span class="exp-tag">${active ? "ACTIVE SUBJECT" : "SUBJECT"}</span>
           <span class="badge">${c.modules} Module${c.modules === 1 ? "" : "s"}</span>
         </div>
         <h3>${esc(s.name)}</h3>

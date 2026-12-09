@@ -34,7 +34,7 @@
       heroMarkup(`Modules are organised by subject. <strong>${esc(subjectLabel)}</strong> has no modules yet.`) +
       `
       <div class="empty">
-        <div class="empty-icon" aria-hidden="true">❏</div>
+        <div class="empty-icon" data-icon="layers" aria-hidden="true"></div>
         <h3>No modules yet</h3>
         <p>No modules have been added to <strong>${esc(subjectLabel)}</strong> yet.
            Turn on Edit Mode and use “+ Add module” to create the first one.</p>
@@ -53,7 +53,7 @@
           types.length ? " · " + esc(types.join("/")) : ""}</span>`
       : "";
     const dailyBadge = (Array.isArray(m.dailyNotes) && m.dailyNotes.length)
-      ? `<span class="badge">📝 ${m.dailyNotes.length} Daily Note${m.dailyNotes.length === 1 ? "" : "s"}</span>`
+      ? `<span class="badge"><span class="icon-host" data-icon="file-text"></span> ${m.dailyNotes.length} Daily Note${m.dailyNotes.length === 1 ? "" : "s"}</span>`
       : "";
     /* Experiments split into this module by concept (moduleId). */
     const ownExperiments = allExperiments.filter(

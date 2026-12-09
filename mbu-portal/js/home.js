@@ -93,7 +93,7 @@
       const e = exps.filter((x) => x.subjectId === subject.id).length;
       return `<a class="res-tile" data-nav href="${esc(pageUrl("modules.html", subject.id))}"
           aria-label="Open ${esc(subject.name)} modules">
-        <span aria-hidden="true">◈</span>
+        <span class="icon-host" data-icon="layers" aria-hidden="true"></span>
         <strong>${esc(subject.name)}</strong>
         <small>${m} module(s) · ${e} experiment(s)</small>
       </a>`;

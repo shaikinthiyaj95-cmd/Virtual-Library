@@ -73,7 +73,7 @@ window.MBUPdfBook = (function () {
           <button class="btn btn-ghost" type="button" id="pbPrev">← Previous Page</button>
           <button class="btn btn-primary" type="button" id="pbNext">Next Page →</button>
           <button class="btn btn-ghost" type="button" id="pbClose">Normal View</button>
-          <button class="icon-btn" type="button" id="pbX" aria-label="Close book view">✕</button>
+          <button class="icon-btn" type="button" id="pbX" aria-label="Close book view"><span class="icon-host" data-icon="x"></span></button>
         </div>
       </div>
       <div class="pdf-book-stage" id="pbStage">

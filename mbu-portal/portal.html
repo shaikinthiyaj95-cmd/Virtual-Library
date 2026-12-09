@@ -24,6 +24,10 @@
   </script>
 <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/beta.css">
 </head>
 <body>
   <div class="page-progress" aria-hidden="true"></div>
@@ -46,11 +50,11 @@
         <a href="profile.html" data-nav-id="profile">Profile</a>
       </nav>
       <div class="topbar-actions">
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">☾</button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
         <a class="topbar-avatar" href="profile.html" data-nav aria-label="Open profile page" title="Profile">
           <span class="avatar" id="topAvatar" aria-hidden="true">?</span>
         </a>
-        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
       </div>
     </div>
     <div class="site-header-sub">
@@ -94,11 +98,11 @@
             <span class="id-tag">YOUR JOURNEY</span>
           </div>
           <dl class="profile-list">
-            <div><dt><span aria-hidden="true">★</span> Skills learned</dt><dd id="homeJourneySkills">0</dd></div>
-            <div><dt><span aria-hidden="true">🎯</span> Skills to learn</dt><dd id="homeJourneyToLearn">0</dd></div>
-            <div><dt><span aria-hidden="true">🏆</span> Hackathons</dt><dd id="homeJourneyHack">0</dd></div>
+            <div><dt><span class="icon-host" data-icon="star" aria-hidden="true"></span> Skills learned</dt><dd id="homeJourneySkills">0</dd></div>
+            <div><dt><span class="icon-host" data-icon="target" aria-hidden="true"></span> Skills to learn</dt><dd id="homeJourneyToLearn">0</dd></div>
+            <div><dt><span class="icon-host" data-icon="award" aria-hidden="true"></span> Hackathons</dt><dd id="homeJourneyHack">0</dd></div>
             <div><dt><span aria-hidden="true">◫</span> Projects</dt><dd id="homeJourneyProjects">0</dd></div>
-            <div><dt><span aria-hidden="true">🧭</span> Career options</dt><dd id="homeJourneyCareers">0</dd></div>
+            <div><dt><span class="icon-host" data-icon="compass" aria-hidden="true"></span> Career options</dt><dd id="homeJourneyCareers">0</dd></div>
           </dl>
           <div class="id-foot">
             <span>Stays in this browser</span>
@@ -117,15 +121,15 @@
             <small>Choose what you are studying this term</small>
           </a>
           <a class="res-tile" data-nav href="modules.html" aria-label="Study a module">
-            <span aria-hidden="true">❏</span><strong>2 · Study a module</strong>
+            <span class="icon-host" data-icon="book-open" aria-hidden="true"></span><strong>2 · Study a module</strong>
             <small>Concepts and study material, topic by topic</small>
           </a>
           <a class="res-tile" data-nav href="experiments.html" aria-label="Run the experiments and Code Lab">
-            <span aria-hidden="true">⚗</span><strong>3 · Run the Code Lab</strong>
+            <span class="icon-host" data-icon="flask" aria-hidden="true"></span><strong>3 · Run the Code Lab</strong>
             <small>Real Python in your browser — no setup needed</small>
           </a>
           <a class="res-tile" data-nav href="skills.html" aria-label="Track your skills and career">
-            <span aria-hidden="true">★</span><strong>4 · Track &amp; plan</strong>
+            <span class="icon-host" data-icon="chart" aria-hidden="true"></span><strong>4 · Track &amp; plan</strong>
             <small>Skills learned, skills next, and career options</small>
           </a>
         </div>
@@ -150,11 +154,11 @@
         <h2 id="homeResTitle">Resources</h2>
         <p class="muted">Official documentation that supports the laboratory experiments — right here on the home page.</p>
         <div class="res-grid" id="homeResGrid">
-          <a class="res-tile" href="https://docs.python.org/3/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🐍</span><strong>Python</strong><small>Language reference and tutorial</small></a>
-          <a class="res-tile" href="https://numpy.org/doc/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">∑</span><strong>NumPy</strong><small>Arrays and numerical computing</small></a>
-          <a class="res-tile" href="https://pandas.pydata.org/docs/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">▦</span><strong>Pandas</strong><small>Data analysis and manipulation</small></a>
-          <a class="res-tile" href="https://matplotlib.org/stable/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">📈</span><strong>Matplotlib</strong><small>Charts and visualization</small></a>
-          <a class="res-tile" href="https://scikit-learn.org/stable/" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">⚙</span><strong>Scikit-learn</strong><small>Machine learning in Python</small></a>
+          <a class="res-tile" href="https://docs.python.org/3/" target="_blank" rel="noopener noreferrer"><span class="mark" aria-hidden="true">Py</span><strong>Python</strong><small>Language reference and tutorial</small></a>
+          <a class="res-tile" href="https://numpy.org/doc/" target="_blank" rel="noopener noreferrer"><span class="mark" aria-hidden="true">NP</span><strong>NumPy</strong><small>Arrays and numerical computing</small></a>
+          <a class="res-tile" href="https://pandas.pydata.org/docs/" target="_blank" rel="noopener noreferrer"><span class="mark" aria-hidden="true">Pd</span><strong>Pandas</strong><small>Data analysis and manipulation</small></a>
+          <a class="res-tile" href="https://matplotlib.org/stable/" target="_blank" rel="noopener noreferrer"><span class="mark" aria-hidden="true">MPL</span><strong>Matplotlib</strong><small>Charts and visualization</small></a>
+          <a class="res-tile" href="https://scikit-learn.org/stable/" target="_blank" rel="noopener noreferrer"><span class="mark" aria-hidden="true">sk</span><strong>Scikit-learn</strong><small>Machine learning in Python</small></a>
         </div>
       </section>
     </main>
@@ -167,6 +171,7 @@
   <script src="js/zip.js"></script>
   <script src="js/transfer.js"></script>
   <script src="js/file-store.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/common.js"></script>
   <script src="js/home.js"></script>
   <!-- Edit / Admin Mode -->

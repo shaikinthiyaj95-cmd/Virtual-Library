@@ -24,6 +24,10 @@
   </script>
 <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/beta.css">
 </head>
 <body>
   <div class="page-progress" aria-hidden="true"></div>
@@ -46,11 +50,11 @@
         <a href="profile.html" data-nav-id="profile">Profile</a>
       </nav>
       <div class="topbar-actions">
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">☾</button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
         <a class="topbar-avatar" href="profile.html" data-nav aria-label="Open profile page" title="Profile">
           <span class="avatar" id="topAvatar" aria-hidden="true">?</span>
         </a>
-        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
       </div>
     </div>
     <div class="site-header-sub">
@@ -68,13 +72,13 @@
       <section class="hero" id="dashboard" aria-labelledby="uniTitle">
         <div class="hero-text">
           <span class="eyebrow">Experiment Management Portal</span>
-          <h1 id="uniTitle">DIGITAL LIBRARY</h1>
+          <h1 id="uniTitle">Digital Library</h1>
           <p class="hero-sub">
             <span>Data Science</span><i aria-hidden="true"></i>
             <span>Learning Portal</span><i aria-hidden="true"></i>
             <span id="subjectCode">Subject Code: DSXXXX</span>
           </p>
-          <p class="hero-lead">Your laboratory dashboard — pick Experiments in the top bar to read aims and procedures, study the code and work through each sub-experiment step by step.</p>
+          <p class="hero-lead">Pick an experiment in the top bar to read its aim and procedure, study the code, and work through each sub-experiment step by step.</p>
           <div class="stats">
             <div class="stat"><strong id="statExp">0</strong><span>Experiments</span></div>
             <div class="stat"><strong id="statSub">0</strong><span>Sub-experiments</span></div>
@@ -93,11 +97,11 @@
             <div><span class="profile-label">STUDENT</span><strong id="pName">Student</strong></div>
           </div>
           <dl class="profile-list">
-            <div><dt><span aria-hidden="true">☺</span> Name</dt><dd id="pNameFull"></dd></div>
-            <div><dt><span aria-hidden="true">#</span> Roll Number</dt><dd id="pRoll"></dd></div>
-            <div><dt><span aria-hidden="true">❖</span> Branch</dt><dd id="pBranch"></dd></div>
-            <div><dt><span aria-hidden="true">✎</span> Faculty</dt><dd id="pFaculty"></dd></div>
-            <div><dt><span aria-hidden="true">🎓</span> Degree</dt><dd id="pDegree"></dd></div>
+            <div><dt><span class="icon-host" data-icon="user" aria-hidden="true"></span> Name</dt><dd id="pNameFull"></dd></div>
+            <div><dt><span class="icon-host" data-icon="hash" aria-hidden="true"></span> Roll Number</dt><dd id="pRoll"></dd></div>
+            <div><dt><span class="icon-host" data-icon="layers" aria-hidden="true"></span> Branch</dt><dd id="pBranch"></dd></div>
+            <div><dt><span class="icon-host" data-icon="pencil" aria-hidden="true"></span> Faculty</dt><dd id="pFaculty"></dd></div>
+            <div><dt><span class="icon-host" data-icon="graduation-cap" aria-hidden="true"></span> Degree</dt><dd id="pDegree"></dd></div>
           </dl>
           <div class="id-foot">
             <span>Academic Year 2026–27</span>
@@ -124,18 +128,17 @@
           <article class="card ds-visual-card">
             <div class="card-top">
               <span class="exp-tag">LIVE ANALYSIS</span>
-              <span class="badge ds-live">● running</span>
+              <span class="badge ds-live">Running</span>
             </div>
             <svg class="ds-chart" viewBox="0 0 320 150" role="img" aria-label="Animated line chart trending upward">
               <defs>
                 <linearGradient id="landingStroke" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stop-color="#ff9a5c"></stop>
-                  <stop offset="45%" stop-color="#8b5cf6"></stop>
-                  <stop offset="100%" stop-color="#2dd4bf"></stop>
+                  <stop offset="0%" stop-color="#2563eb"></stop>
+                  <stop offset="100%" stop-color="#60a5fa"></stop>
                 </linearGradient>
                 <linearGradient id="landingFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.45"></stop>
-                  <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0"></stop>
+                  <stop offset="0%" stop-color="#2563eb" stop-opacity="0.18"></stop>
+                  <stop offset="100%" stop-color="#2563eb" stop-opacity="0"></stop>
                 </linearGradient>
               </defs>
               <g stroke="rgba(255,255,255,0.12)" stroke-width="1">
@@ -145,7 +148,7 @@
               </g>
               <path d="M8 128 L52 116 L96 122 L140 94 L184 100 L228 62 L272 44 L312 20 V150 H8 Z" fill="url(#landingFill)"></path>
               <path class="ds-chart-line" pathLength="100" d="M8 128 L52 116 L96 122 L140 94 L184 100 L228 62 L272 44 L312 20" fill="none" stroke="url(#landingStroke)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
-              <circle class="ds-chart-dot" cx="312" cy="20" r="5" fill="#2dd4bf"></circle>
+              <circle class="ds-chart-dot" cx="312" cy="20" r="5" fill="#2563eb"></circle>
             </svg>
             <div class="ds-bars">
               <span style="--h:52%"></span><span style="--h:68%"></span><span style="--h:44%"></span><span style="--h:80%"></span><span style="--h:62%"></span><span style="--h:92%"></span><span style="--h:74%"></span>
@@ -156,10 +159,10 @@
               df.<span class="tok-c">describe</span>() <span class="tok-c"># insights in seconds</span><span class="ds-caret">▌</span>
             </div>
           </article>
-          <span class="ds-chip ds-chip-1">🐍 Python</span>
-          <span class="ds-chip ds-chip-2">∑ NumPy</span>
-          <span class="ds-chip ds-chip-3">📈 Charts</span>
-          <span class="ds-chip ds-chip-4">🤖 Machine Learning</span>
+          <span class="ds-chip ds-chip-1">Py &nbsp;Python</span>
+          <span class="ds-chip ds-chip-2">NP &nbsp;NumPy</span>
+          <span class="ds-chip ds-chip-3">Charts</span>
+          <span class="ds-chip ds-chip-4">Machine Learning</span>
         </div>
       </section>
     </main>
@@ -172,6 +175,7 @@
   <script src="js/zip.js"></script>
   <script src="js/transfer.js"></script>
   <script src="js/file-store.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/common.js"></script>
   <script src="js/index.js"></script>
   <!-- Edit / Admin Mode -->

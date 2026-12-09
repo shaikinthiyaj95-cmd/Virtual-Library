@@ -90,14 +90,17 @@ Digital-portal/
 ├── module.html           Module details + PDF viewer (module.html?id=1)
 ├── experiment.html       Experiment overview, Experiment Files, Code Lab
 ├── subexperiment.html    Sub-experiment page + its own Code Lab (subexperiment.html?experiment=06&sub=6A)
-├── css/style.css         All existing styles (light + dark theme)
+├── css/style.css         Base styles (light + dark theme tokens)
 ├── css/admin.css         Edit Mode + PDF Book-view styles (purely additive)
+├── css/beta.css          Beta professional UI layer: neutral palette + blue accent,
+│                         Inter/JetBrains Mono, flat cards, 8-10px radii (loaded last)
 ├── js/
 │   ├── data.js           ALL experiment + module content, student profile, social links, learning suggestions, file metadata
 │   ├── data-store.js     Persistence layer: merges saved edits with defaults, saves/loads `mbu-portal-data-v1`, migration, reset
 │   ├── zip.js            Tiny dependency-free ZIP writer/reader used by Export / Import
 │   ├── transfer.js       Export / Import a bundle (portal.json + uploaded file bytes)
-│   ├── common.js         Theme, top navigation, animations, localStorage, subject selection + helpers ($, esc, pad2, …)
+│   ├── common.js         Theme, top navigation, reveal animations, localStorage, subject selection + helpers ($, esc, pad2, …)
+│   ├── icons.js          Local Lucide-style inline SVG icon sprite (window.MBUIcons; data-icon hydration)
 │   ├── subjects.js       Subjects page: cards with module/experiment counts, select/open
 │   ├── index.js          Home page: ID card, hero stats, learning-suggestion tiles
 │   ├── home.js           Dashboard page: welcome stats, journey counts, featured experiments, subject tiles

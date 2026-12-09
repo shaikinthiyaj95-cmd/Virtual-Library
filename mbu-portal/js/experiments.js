@@ -29,7 +29,7 @@
     gateSubjects.innerHTML = list.map((s) => `
       <a class="res-tile" data-nav href="${esc(withSubject("experiments.html", s.id))}"
          data-gate-subject="${esc(s.id)}" aria-label="View experiments for ${esc(s.name)}">
-        <span aria-hidden="true">◈</span>
+        <span class="icon-host" data-icon="layers" aria-hidden="true"></span>
         <strong>${esc(s.name)}</strong>
         <small>Select to view its experiments</small>
       </a>`).join("");
@@ -244,7 +244,7 @@
     closeModal();
     input.value = "";
     render();
-    showToast("✓ Experiment " + pad2(num) + " added");
+    showToast("Experiment " + pad2(num) + " added");
     const card = $(`.card[data-id="${pad2(num)}"]`);
     if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
   });

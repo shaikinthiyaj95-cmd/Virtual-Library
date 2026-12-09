@@ -190,7 +190,7 @@ function loadTemplate(language) {
         "Run your program to see the output...";
 
     compilerStatus.textContent =
-        "● Ready";
+        "Ready";
 
     executionTime.textContent =
         "Execution time: —";
@@ -287,7 +287,7 @@ clearOutput.addEventListener("click", function () {
     }
 
     compilerStatus.textContent =
-        "● Ready";
+        "Ready";
 
     executionTime.textContent =
         "Execution time: —";
@@ -322,7 +322,7 @@ runCodeBtn.addEventListener("click", async function () {
             "Please write some code first.";
 
         compilerStatus.textContent =
-            "● Error";
+            "Error";
 
         return;
     }
@@ -339,7 +339,7 @@ runCodeBtn.addEventListener("click", async function () {
 
 
     compilerStatus.textContent =
-        "● Compiling...";
+        "Compiling...";
 
     programOutput.textContent =
         "Executing your program...";
@@ -375,7 +375,7 @@ runCodeBtn.addEventListener("click", async function () {
                     code: code,
                     stdin: input,
                     onProgress: function (text) {
-                        compilerStatus.textContent = "● " + text;
+                        compilerStatus.textContent = "" + text;
                     }
                 });
             } catch (e) {
@@ -388,7 +388,7 @@ runCodeBtn.addEventListener("click", async function () {
             }
 
             compilerStatus.textContent =
-                "● Compiling...";
+                "Compiling...";
 
             programOutput.textContent =
                 "Executing your program...";
@@ -482,7 +482,7 @@ runCodeBtn.addEventListener("click", async function () {
             "\n\nPlease check your internet connection or compiler server.";
 
         compilerStatus.textContent =
-            "● Error";
+            "Error";
 
 
     } finally {
@@ -490,7 +490,7 @@ runCodeBtn.addEventListener("click", async function () {
         runCodeBtn.disabled = false;
 
         runCodeBtn.innerHTML =
-            "▶ Run Code";
+            "Run Code";
 
     }
 
@@ -639,12 +639,12 @@ function displayResult(result) {
     ) {
 
         compilerStatus.textContent =
-            "● Execution successful";
+            "Execution successful";
 
     } else {
 
         compilerStatus.textContent =
-            `● ${result.status?.description || "Execution finished"}`;
+            `${result.status?.description || "Execution finished"}`;
 
     }
 
@@ -1214,10 +1214,10 @@ function displayPyResult(result, elapsedMs) {
 
     if (result.error) {
         compilerStatus.textContent =
-            `● ${result.errorLabel || "Runtime Error"}`;
+            `${result.errorLabel || "Runtime Error"}`;
     } else {
         compilerStatus.textContent =
-            "● Execution successful";
+            "Execution successful";
     }
 }
 
@@ -1256,7 +1256,7 @@ const restartCodeBtn = document.getElementById("restartCode");
 if (stopCodeBtn) {
     stopCodeBtn.addEventListener("click", function () {
         if (window.PyLab && window.PyLab.stop) {
-            compilerStatus.textContent = "● Stopping…";
+            compilerStatus.textContent = "Stopping…";
             window.PyLab.stop();
         }
     });
@@ -1265,11 +1265,11 @@ if (stopCodeBtn) {
 if (restartCodeBtn) {
     restartCodeBtn.addEventListener("click", function () {
         if (window.PyLab && window.PyLab.restart) {
-            compilerStatus.textContent = "● Restarting runtime…";
+            compilerStatus.textContent = "Restarting runtime…";
             window.PyLab.restart().then(function () {
-                compilerStatus.textContent = "● Runtime restarted";
+                compilerStatus.textContent = "Runtime restarted";
             }, function () {
-                compilerStatus.textContent = "● Ready";
+                compilerStatus.textContent = "Ready";
             });
         }
     });

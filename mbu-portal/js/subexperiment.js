@@ -28,7 +28,7 @@
   if (!exp) {
     app.innerHTML = `
       <div class="empty">
-        <div class="empty-icon" aria-hidden="true">⚠</div>
+        <div class="empty-icon" data-icon="alert-triangle" aria-hidden="true"></div>
         <h3>Experiment not found</h3>
         <p>The sub-experiment you opened does not exist${subjectLabel ? " in " + esc(subjectLabel) : ""}.</p>
         <p style="margin-top:16px"><a class="btn btn-primary" data-nav href="${esc(withSubject("experiments.html", subjectId))}">Back to experiments</a></p>
@@ -129,9 +129,9 @@
           <span class="exp-tag">EXPERIMENT ${esc(label)}${subjectLabel ? " · " + esc(subjectLabel) : ""}</span>
           <h1 id="subTitle">${esc(s.name)}</h1>
           <div class="res-links">
-            <a class="res-link" href="${esc(s.youtube)}" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> YouTube Tutorial</a>
-            <a class="res-link" href="${esc(s.github)}" target="_blank" rel="noopener"><span aria-hidden="true">⌘</span> GitHub Repository</a>
-            <button class="res-link lab-link" type="button" data-open-lab><span aria-hidden="true">⌨</span> Online Code Lab</button>
+            <a class="res-link" href="${esc(s.youtube)}" target="_blank" rel="noopener"><span class="icon-host" data-icon="youtube" aria-hidden="true"></span> YouTube Tutorial</a>
+            <a class="res-link" href="${esc(s.github)}" target="_blank" rel="noopener"><span class="icon-host" data-icon="github" aria-hidden="true"></span> GitHub Repository</a>
+            <button class="res-link lab-link" type="button" data-open-lab><span class="icon-host" data-icon="terminal" aria-hidden="true"></span> Online Code Lab</button>
           </div>
           <div class="subject-holder" id="subjectHolder"></div>
         </section>
@@ -154,7 +154,7 @@
             <div class="code-head">
               <span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>experiment_${esc(label.toLowerCase())}.py</span>
               <div class="code-actions">
-                <button class="copy-btn" type="button" data-open-lab>⌨ Open in Code Lab</button>
+                <button class="copy-btn" type="button" data-open-lab><span class="icon-host" data-icon="terminal"></span> Open in Code Lab</button>
                 <button class="copy-btn" id="copyBtn" type="button">Copy Code</button>
               </div>
             </div>
@@ -197,9 +197,9 @@
     const copyBtn = $("#copyBtn");
     copyBtn.addEventListener("click", () => {
       copyText(subs[current].code).then(() => {
-        copyBtn.textContent = "✓ Code copied";
+        copyBtn.textContent = "Code copied";
         copyBtn.classList.add("done");
-        showToast("✓ Code copied");
+        showToast("Code copied");
         setTimeout(() => { copyBtn.textContent = "Copy Code"; copyBtn.classList.remove("done"); }, 2000);
       }).catch(() => showToast("Could not copy. Select the code and press Ctrl+C."));
     });

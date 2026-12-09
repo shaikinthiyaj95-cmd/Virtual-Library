@@ -231,7 +231,7 @@
         return;
       }
       render();
-      window.MBUAdmin.toast("✓ " + entries.length + " file(s) added");
+      window.MBUAdmin.toast("" + entries.length + " file(s) added");
       if (skipped) {
         window.MBUAdmin.toast(skipped + " large file(s) listed by name only (storage limit).");
       }
@@ -264,7 +264,7 @@
     list[idx] = project;
     if (!writeProjects(list)) { window.MBUAdmin.toast("Could not save: storage is full or blocked."); return; }
     render();
-    window.MBUAdmin.toast("✓ Project updated");
+    window.MBUAdmin.toast("Project updated");
   }
 
   async function replaceFolder(id) {
@@ -288,7 +288,7 @@
       if (!writeProjects(list)) { window.MBUAdmin.toast("Could not save: storage is full or blocked."); return; }
       if (window.MBUFiles && oldIds.length) window.MBUFiles.removeMany(oldIds);
       render();
-      window.MBUAdmin.toast("✓ Folder replaced (" + entries.length + " files)");
+      window.MBUAdmin.toast("Folder replaced (" + entries.length + " files)");
       if (skipped) window.MBUAdmin.toast(skipped + " large file(s) listed by name only (storage limit).");
     } finally {
       setFolderBusy(false);
@@ -353,13 +353,13 @@
     const count = project.fileCount || (project.files || []).length || 0;
     const size = project.totalSize || (project.files || []).reduce((s, f) => s + (f.size || 0), 0);
     const meta = [];
-    if (project.folder) meta.push('<span class="badge">📁 ' + esc(project.folder) + "</span>");
+    if (project.folder) meta.push('<span class="badge"><span class="icon-host" data-icon="folder"></span> ' + esc(project.folder) + "</span>");
     meta.push('<span class="badge">' + count + " file" + (count === 1 ? "" : "s") + "</span>");
     meta.push('<span class="badge">' + esc(fmtSize(size)) + "</span>");
     if (project.createdAt) meta.push('<span class="badge">Added ' + esc(fmtDate(project.createdAt)) + "</span>");
     const subject = project.subjectId && typeof window.getSubjectName === "function"
       ? window.getSubjectName(project.subjectId) : "";
-    if (subject) meta.push('<span class="badge">◈ ' + esc(subject) + "</span>");
+    if (subject) meta.push('<span class="badge">' + esc(subject) + "</span>");
 
     return '<article class="card proj-card" role="listitem" style="--i:' + index + '">' +
       '<div class="card-top"><span class="exp-tag">PROJECT</span>' +
@@ -369,9 +369,9 @@
       '<div class="card-meta">' + meta.join("") + "</div>" +
       fileListHtml(project) +
       '<div class="card-actions adm-ui">' +
-      '<button class="btn btn-ghost" type="button" data-prj-edit="' + esc(project.id) + '">✎ Edit</button>' +
-      '<button class="btn btn-ghost" type="button" data-prj-folder="' + esc(project.id) + '">⇪ Replace folder</button>' +
-      '<button class="btn btn-adm-danger" type="button" data-prj-del="' + esc(project.id) + '">🗑 Delete</button>' +
+      '<button class="btn btn-ghost" type="button" data-prj-edit="' + esc(project.id) + '"><span class="icon-host" data-icon="pencil"></span> Edit</button>' +
+      '<button class="btn btn-ghost" type="button" data-prj-folder="' + esc(project.id) + '"><span class="icon-host" data-icon="upload"></span> Replace folder</button>' +
+      '<button class="btn btn-adm-danger" type="button" data-prj-del="' + esc(project.id) + '"><span class="icon-host" data-icon="trash"></span> Delete</button>' +
       "</div></article>";
   }
 

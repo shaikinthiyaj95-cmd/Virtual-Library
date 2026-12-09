@@ -40,7 +40,7 @@
     document.title = "Module not found | Digital Library";
     app.innerHTML = `
       <div class="empty">
-        <div class="empty-icon" aria-hidden="true">⚠</div>
+        <div class="empty-icon" data-icon="alert-triangle" aria-hidden="true"></div>
         <h3>Module not found</h3>
         <p>The module you opened does not exist${subjectLabel ? " in " + esc(subjectLabel) : ""}.
            It may have been renamed or the link is incomplete.</p>
@@ -79,7 +79,7 @@
   }
   function dailyNotesHtml() {
     if (!dailyNotes.length) {
-      return `<div class="empty"><div class="empty-icon" aria-hidden="true">📝</div>` +
+      return `<div class="empty"><div class="empty-icon" data-icon="file-text" aria-hidden="true"></div>` +
         `<h3>No daily notes yet</h3>` +
         `<p class="muted">Turn on Edit Mode and add what happened in today's class, against the topic you covered.</p></div>`;
     }
@@ -99,16 +99,16 @@
           <div class="daily-note-head">
             ${note.topic ? `<span class="badge">${esc(note.topic)}</span>` : ""}
             <span class="adm-ui daily-note-actions">
-              <button class="btn btn-ghost" type="button" data-dn-edit="${esc(note.id)}">✎ Edit</button>
-              <button class="btn btn-adm-danger" type="button" data-dn-del="${esc(note.id)}">🗑 Delete</button>
+              <button class="btn btn-ghost" type="button" data-dn-edit="${esc(note.id)}"><span class="icon-host" data-icon="pencil"></span> Edit</button>
+              <button class="btn btn-adm-danger" type="button" data-dn-del="${esc(note.id)}"><span class="icon-host" data-icon="trash"></span> Delete</button>
             </span>
           </div>
           <p>${esc(note.text || "")}</p>
           ${note.file && note.file.url
-            ? `<button class="btn btn-ghost daily-note-file" type="button" data-dn-file="${esc(note.file.url)}" data-dn-filename="${esc(note.file.name || "file")}" data-dn-filetype="${esc(note.file.type || "")}">📎 ${esc(note.file.name || "file")}${note.file.size ? " · " + fmtBytes(note.file.size) : ""}</button>`
+            ? `<button class="btn btn-ghost daily-note-file" type="button" data-dn-file="${esc(note.file.url)}" data-dn-filename="${esc(note.file.name || "file")}" data-dn-filetype="${esc(note.file.type || "")}"><span class="icon-host" data-icon="file"></span> ${esc(note.file.name || "file")}${note.file.size ? " · " + fmtBytes(note.file.size) : ""}</button>`
             : ""}
         </div>`).join("");
-      return `<h3 class="daily-note-date">📅 ${esc(prettyDate(group.date))}</h3>${entries}`;
+      return `<h3 class="daily-note-date"><span class="icon-host" data-icon="calendar"></span> ${esc(prettyDate(group.date))}</h3>${entries}`;
     }).join("");
   }
   const topicOptions = [`<option value="">General</option>`].concat(
@@ -201,9 +201,9 @@
           <input id="dnFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
           <div class="dn-file-row">
             <span id="dnFileName" class="muted"></span>
-            <button class="btn btn-ghost" id="dnClearFile" type="button" hidden>✕ Clear file</button>
-            <span id="dnExistingFile" hidden>📎 <span id="dnExistingName"></span>
-              <button class="btn btn-ghost" id="dnRemoveFile" type="button">✕ Remove attachment</button></span>
+            <button class="btn btn-ghost" id="dnClearFile" type="button" hidden><span class="icon-host" data-icon="x"></span> Clear file</button>
+            <span id="dnExistingFile" hidden><span class="icon-host" data-icon="file"></span> <span id="dnExistingName"></span>
+              <button class="btn btn-ghost" id="dnRemoveFile" type="button"><span class="icon-host" data-icon="x"></span> Remove attachment</button></span>
           </div>
         </div>
         <p class="form-error" id="dnError" role="alert" hidden></p>
@@ -235,7 +235,7 @@
     <section class="panel" id="study-material">
       <h2><span class="num">${pdfNo}</span>Study Material</h2>
       <div class="empty">
-        <div class="empty-icon" aria-hidden="true">📄</div>
+        <div class="empty-icon" data-icon="file-text" aria-hidden="true"></div>
         <h3>No study material yet</h3>
         <p>The PDF for this module has not been added. Add it at <code>assets/pdfs/</code> and set <code>pdf</code> in js/data.js.</p>
       </div>
@@ -250,7 +250,7 @@
           .map(
             (resource) => `
           <a class="res-tile" href="${esc(resource.url)}" target="_blank" rel="noopener">
-            <span aria-hidden="true">🔗</span><strong>${esc(resource.label)}</strong><small>${esc(resource.desc)}</small>
+            <span class="icon-host" data-icon="link" aria-hidden="true"></span><strong>${esc(resource.label)}</strong><small>${esc(resource.desc)}</small>
           </a>`
           )
           .join("")}
@@ -311,7 +311,7 @@
         if (response.ok) return;
         document.getElementById("pdfWrap").innerHTML = `
           <div class="empty">
-            <div class="empty-icon" aria-hidden="true">⚠</div>
+            <div class="empty-icon" data-icon="alert-triangle" aria-hidden="true"></div>
             <h3>PDF not found</h3>
             <p>The study material for this module could not be loaded. It may have been moved or renamed.</p>
           </div>`;
@@ -467,7 +467,7 @@
       if (existingFile && window.MBUFiles && (uploadedId || removeExisting)) {
         window.MBUFiles.remove(fileBlobId(existingFile));
       }
-      window.MBUAdmin.toast(editingId ? "✓ Daily note updated" : "✓ Daily note added");
+      window.MBUAdmin.toast(editingId ? "Daily note updated" : "Daily note added");
       window.MBUAdmin.reloadKeepScroll();
     });
 

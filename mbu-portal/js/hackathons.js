@@ -98,7 +98,7 @@
       return;
     }
     render();
-    window.MBUAdmin.toast("✓ Hackathon added");
+    window.MBUAdmin.toast("Hackathon added");
   }
 
   async function editHackathon(id) {
@@ -116,7 +116,7 @@
       return;
     }
     render();
-    window.MBUAdmin.toast("✓ Hackathon updated");
+    window.MBUAdmin.toast("Hackathon updated");
   }
 
   async function deleteHackathon(id) {
@@ -143,13 +143,13 @@
 
   function cardHtml(entry, index) {
     const meta = [];
-    if (entry.event) meta.push('<span class="badge">🏆 ' + esc(entry.event) + "</span>");
-    if (entry.date) meta.push('<span class="badge">📅 ' + esc(entry.date) + "</span>");
+    if (entry.event) meta.push('<span class="badge">Event: ' + esc(entry.event) + "</span>");
+    if (entry.date) meta.push('<span class="badge"><span class="icon-host" data-icon="calendar"></span> ' + esc(entry.date) + "</span>");
     if (entry.venue) meta.push('<span class="badge">' + esc(entry.venue) + "</span>");
     if (entry.outcome) meta.push('<span class="badge">' + esc(entry.outcome) + "</span>");
     const subject = entry.subjectId && typeof window.getSubjectName === "function"
       ? window.getSubjectName(entry.subjectId) : "";
-    if (subject) meta.push('<span class="badge">◈ ' + esc(subject) + "</span>");
+    if (subject) meta.push('<span class="badge">' + esc(subject) + "</span>");
 
     const team = Array.isArray(entry.team) ? entry.team.filter(Boolean) : [];
     const tech = Array.isArray(entry.tech) ? entry.tech.filter(Boolean) : [];
@@ -168,11 +168,11 @@
         : "") +
       (link
         ? '<div class="card-actions"><a class="btn btn-primary" href="' + esc(link) +
-          '" target="_blank" rel="noopener noreferrer">View project ↗</a></div>'
+          '" target="_blank" rel="noopener noreferrer">View project <span class="icon-host" data-icon="external-link"></span></a></div>'
         : "") +
       '<div class="card-actions adm-ui">' +
-      '<button class="btn btn-ghost" type="button" data-hack-edit="' + esc(entry.id) + '">✎ Edit</button>' +
-      '<button class="btn btn-adm-danger" type="button" data-hack-del="' + esc(entry.id) + '">🗑 Delete</button>' +
+      '<button class="btn btn-ghost" type="button" data-hack-edit="' + esc(entry.id) + '"><span class="icon-host" data-icon="pencil"></span> Edit</button>' +
+      '<button class="btn btn-adm-danger" type="button" data-hack-del="' + esc(entry.id) + '"><span class="icon-host" data-icon="trash"></span> Delete</button>' +
       "</div></article>";
   }
 

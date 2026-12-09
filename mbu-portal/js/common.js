@@ -238,7 +238,8 @@ function initTheme() {
   const apply = (t) => {
     document.documentElement.setAttribute("data-theme", t);
     if (btn) {
-      btn.textContent = t === "dark" ? "☀" : "☾";
+      if (window.MBUIcons) btn.innerHTML = window.MBUIcons.svg(t === "dark" ? "sun" : "moon");
+      else btn.textContent = "";
       btn.setAttribute("aria-label", t === "dark" ? "Switch to light mode" : "Switch to dark mode");
       btn.setAttribute("title", t === "dark" ? "Light mode" : "Dark mode");
     }
@@ -264,7 +265,8 @@ function initTopNav() {
     nav.classList.toggle("open", open);
     menuBtn.setAttribute("aria-expanded", String(open));
     menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    menuBtn.textContent = open ? "✕" : "☰";
+    if (window.MBUIcons) menuBtn.innerHTML = window.MBUIcons.svg(open ? "x" : "menu");
+    else menuBtn.textContent = "";
   };
   const isOpen = () => nav.classList.contains("open");
 
@@ -294,11 +296,6 @@ function initAnimations() {
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced || typeof IntersectionObserver !== "function") return;
 
-  const bg = document.createElement("div");
-  bg.className = "ambient-bg";
-  bg.setAttribute("aria-hidden", "true");
-  bg.innerHTML = "<span></span><span></span><span></span><span></span><span></span>";
-  document.body.insertBefore(bg, document.body.firstChild);
   document.documentElement.classList.add("js-anim");
 
   const header = $(".site-header");
@@ -308,209 +305,222 @@ function initAnimations() {
     window.addEventListener("scroll", onScroll, { passive: true });
   }
 
-  /* Interactive particle background: lightly-visible aurora-coloured
-     particles drift and twinkle inside the ambient layer around
-     their home anchors, faintly linked to their neighbours.  When
-     the cursor comes close, nearby particles gather toward it,
-     brighten, and link to it; when the cursor moves away they spring
-     back to normal.  Nothing appears at or follows the cursor, and
-     the native cursor, content and layout are all untouched. */
-  (function initParticles() {
-    const canvas = document.createElement("canvas");
-    canvas.className = "bg-particles";
-    canvas.setAttribute("aria-hidden", "true");
-    bg.appendChild(canvas);
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+  /* Legacy landing page only: the pre-beta landing page (kept
+     unchanged on this branch) still uses the interactive particle
+     background. Inner pages skip it entirely. */
+  if (document.body.classList.contains("landing-page")) {
+    const bg = document.createElement("div");
+    bg.className = "ambient-bg";
+    bg.setAttribute("aria-hidden", "true");
+    bg.innerHTML = "<span></span><span></span><span></span><span></span><span></span>";
+    document.body.insertBefore(bg, document.body.firstChild);
 
-    /* Every point uses a single colour (cyan) on all pages. The
-       landing page still gets more particles and clearer lines. */
-    const COLORS = [[34, 211, 238]];
-    const isLanding = document.body.classList.contains("landing-page");
-    const PARTICLE_COLORS = COLORS;
-    /* Landing: a higher number of interacting points — more particles,
-       linked over a wider span, and a larger cursor interaction radius. */
-    const LINK_DIST = isLanding ? 150 : 115;
-    const CURSOR_DIST = isLanding ? 240 : 175;
-    let particles = [];
-    let W = 0, H = 0;
-    const mouse = { x: -9999, y: -9999, active: false };
-    /* Smoothed cursor velocity (landing page only): nearby particles
-       pick it up and travel along with the cursor for a bit. */
-    let prevMouse = { x: -9999, y: -9999 };
-    let cursorVel = { x: 0, y: 0 };
 
-    /* Each particle has a "home" anchor it springs back to: it idles
-       around home, drifts toward the cursor when the cursor comes
-       close, and returns home once the cursor moves away. */
-    function makeParticle() {
-      const x = Math.random() * W, y = Math.random() * H;
-      return {
-        x: x, y: y, hx: x, hy: y,
-        vx: 0, vy: 0,
-        r: isLanding ? 1.3 + Math.random() * 2.0 : 1.1 + Math.random() * 1.6,
-        color: PARTICLE_COLORS[(Math.random() * PARTICLE_COLORS.length) | 0],
-        phase: Math.random() * Math.PI * 2
-      };
-    }
-    function resize() {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const oldW = W, oldH = H;
-      W = window.innerWidth;
-      H = window.innerHeight;
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (oldW > 0 && oldH > 0) {
-        const fx = W / oldW, fy = H / oldH;
-        particles.forEach((p) => {
-          p.hx *= fx; p.hy *= fy;
-          p.x *= fx; p.y *= fy;
-        });
+    /* Interactive particle background: lightly-visible aurora-coloured
+       particles drift and twinkle inside the ambient layer around
+       their home anchors, faintly linked to their neighbours.  When
+       the cursor comes close, nearby particles gather toward it,
+       brighten, and link to it; when the cursor moves away they spring
+       back to normal.  Nothing appears at or follows the cursor, and
+       the native cursor, content and layout are all untouched. */
+    (function initParticles() {
+      const canvas = document.createElement("canvas");
+      canvas.className = "bg-particles";
+      canvas.setAttribute("aria-hidden", "true");
+      bg.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      /* Every point uses a single colour (cyan) on all pages. The
+         landing page still gets more particles and clearer lines. */
+      const COLORS = [[34, 211, 238]];
+      const isLanding = document.body.classList.contains("landing-page");
+      const PARTICLE_COLORS = COLORS;
+      /* Landing: a higher number of interacting points — more particles,
+         linked over a wider span, and a larger cursor interaction radius. */
+      const LINK_DIST = isLanding ? 150 : 115;
+      const CURSOR_DIST = isLanding ? 240 : 175;
+      let particles = [];
+      let W = 0, H = 0;
+      const mouse = { x: -9999, y: -9999, active: false };
+      /* Smoothed cursor velocity (landing page only): nearby particles
+         pick it up and travel along with the cursor for a bit. */
+      let prevMouse = { x: -9999, y: -9999 };
+      let cursorVel = { x: 0, y: 0 };
+
+      /* Each particle has a "home" anchor it springs back to: it idles
+         around home, drifts toward the cursor when the cursor comes
+         close, and returns home once the cursor moves away. */
+      function makeParticle() {
+        const x = Math.random() * W, y = Math.random() * H;
+        return {
+          x: x, y: y, hx: x, hy: y,
+          vx: 0, vy: 0,
+          r: isLanding ? 1.3 + Math.random() * 2.0 : 1.1 + Math.random() * 1.6,
+          color: PARTICLE_COLORS[(Math.random() * PARTICLE_COLORS.length) | 0],
+          phase: Math.random() * Math.PI * 2
+        };
       }
-      const target = Math.max(35, Math.min(
-        isLanding ? 260 : 110,
-        Math.round(W * H / (isLanding ? 5200 : 14000))));
-      while (particles.length < target) particles.push(makeParticle());
-      particles.length = Math.min(particles.length, target);
-    }
-    resize();
-    let resizeTimer = null;
-    window.addEventListener("resize", () => {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(resize, 150);
-    }, { passive: true });
-
-    window.addEventListener("pointermove", (e) => {
-      if (e.pointerType && e.pointerType !== "mouse") return;
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-      mouse.active = true;
-    }, { passive: true });
-    document.addEventListener("pointerleave", () => { mouse.active = false; });
-
-    function frame(now) {
-      ctx.clearRect(0, 0, W, H);
-      if (mouse.active && prevMouse.x > -9000) {
-        cursorVel.x = cursorVel.x * 0.55 + (mouse.x - prevMouse.x) * 0.45;
-        cursorVel.y = cursorVel.y * 0.55 + (mouse.y - prevMouse.y) * 0.45;
-      } else {
-        cursorVel.x *= 0.85;
-        cursorVel.y *= 0.85;
-      }
-      prevMouse.x = mouse.x;
-      prevMouse.y = mouse.y;
-
-      /* links between neighbouring particles */
-      ctx.lineWidth = 1;
-      for (let i = 0; i < particles.length; i++) {
-        const a = particles[i];
-        for (let j = i + 1; j < particles.length; j++) {
-          const b = particles[j];
-          const dx = a.x - b.x, dy = a.y - b.y;
-          const d2 = dx * dx + dy * dy;
-          if (d2 < LINK_DIST * LINK_DIST) {
-            let alpha = (isLanding ? 0.22 : 0.07) * (1 - Math.sqrt(d2) / LINK_DIST);
-            if (isLanding) {
-              /* Landing only: connecting lines appear solely near the
-                 cursor, fading out with distance from it. */
-              if (!mouse.active) continue;
-              const near = Math.min(
-                Math.hypot(a.x - mouse.x, a.y - mouse.y),
-                Math.hypot(b.x - mouse.x, b.y - mouse.y));
-              const cursorFactor = 1 - near / CURSOR_DIST;
-              if (cursorFactor <= 0) continue;
-              alpha *= cursorFactor;
-            }
-            ctx.strokeStyle =
-              (isLanding ? "rgba(34,211,238," : "rgba(167,139,250,") + alpha + ")";
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
+      function resize() {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const oldW = W, oldH = H;
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (oldW > 0 && oldH > 0) {
+          const fx = W / oldW, fy = H / oldH;
+          particles.forEach((p) => {
+            p.hx *= fx; p.hy *= fy;
+            p.x *= fx; p.y *= fy;
+          });
         }
+        const target = Math.max(35, Math.min(
+          isLanding ? 260 : 110,
+          Math.round(W * H / (isLanding ? 5200 : 14000))));
+        while (particles.length < target) particles.push(makeParticle());
+        particles.length = Math.min(particles.length, target);
       }
+      resize();
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 150);
+      }, { passive: true });
 
-      for (const p of particles) {
-        /* Spring toward the (slowly wandering) home anchor — this is
-           what brings the particle back to normal once the cursor
-           has moved away. */
-        const wanderAmp = isLanding ? 14 : 7;
-        const homeX = p.hx + Math.sin(now / (isLanding ? 1800 : 2800) + p.phase) * wanderAmp;
-        const homeY = p.hy + Math.cos(now / (isLanding ? 2200 : 3400) + p.phase) * wanderAmp;
-        p.vx += (homeX - p.x) * 0.018;
-        p.vy += (homeY - p.y) * 0.018;
+      window.addEventListener("pointermove", (e) => {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      }, { passive: true });
+      document.addEventListener("pointerleave", () => { mouse.active = false; });
 
-        /* Cursor close by: come toward it (with a slight swirl),
-           brighten, and link to it. On the landing page the link is
-           drawn much more clearly and the particle also picks up the
-           cursor's movement, travelling along with it for a bit.
-           The spring above wins back once the cursor leaves. */
-        let glowBoost = 0;
-        if (mouse.active) {
-          const dx = mouse.x - p.x, dy = mouse.y - p.y;
-          const d = Math.hypot(dx, dy);
-          if (d < CURSOR_DIST && d > 0.01) {
-            const pull = 1 - d / CURSOR_DIST;
-            const nx = dx / d, ny = dy / d; /* particle -> cursor */
-            if (isLanding) {
-              /* Closed shape: settle onto a ring around the cursor
-                 (keeping your current angle around it), swirl gently
-                 along the ring, and travel with the cursor's movement.
-                 The clear cursor links + gated neighbour links trace
-                 the closed loop. */
-              const RING_R = 95;
-              const ringX = mouse.x - nx * RING_R;
-              const ringY = mouse.y - ny * RING_R;
-              p.vx += (ringX - p.x) * 0.055 * pull + ny * pull * 0.018 +
-                cursorVel.x * 0.055 * pull;
-              p.vy += (ringY - p.y) * 0.055 * pull - nx * pull * 0.018 +
-                cursorVel.y * 0.055 * pull;
-            } else {
-              const f = pull * 0.045;
-              p.vx += nx * f - ny * f * 0.35;
-              p.vy += ny * f + nx * f * 0.35;
+      function frame(now) {
+        ctx.clearRect(0, 0, W, H);
+        if (mouse.active && prevMouse.x > -9000) {
+          cursorVel.x = cursorVel.x * 0.55 + (mouse.x - prevMouse.x) * 0.45;
+          cursorVel.y = cursorVel.y * 0.55 + (mouse.y - prevMouse.y) * 0.45;
+        } else {
+          cursorVel.x *= 0.85;
+          cursorVel.y *= 0.85;
+        }
+        prevMouse.x = mouse.x;
+        prevMouse.y = mouse.y;
+
+        /* links between neighbouring particles */
+        ctx.lineWidth = 1;
+        for (let i = 0; i < particles.length; i++) {
+          const a = particles[i];
+          for (let j = i + 1; j < particles.length; j++) {
+            const b = particles[j];
+            const dx = a.x - b.x, dy = a.y - b.y;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < LINK_DIST * LINK_DIST) {
+              let alpha = (isLanding ? 0.22 : 0.07) * (1 - Math.sqrt(d2) / LINK_DIST);
+              if (isLanding) {
+                /* Landing only: connecting lines appear solely near the
+                   cursor, fading out with distance from it. */
+                if (!mouse.active) continue;
+                const near = Math.min(
+                  Math.hypot(a.x - mouse.x, a.y - mouse.y),
+                  Math.hypot(b.x - mouse.x, b.y - mouse.y));
+                const cursorFactor = 1 - near / CURSOR_DIST;
+                if (cursorFactor <= 0) continue;
+                alpha *= cursorFactor;
+              }
+              ctx.strokeStyle =
+                (isLanding ? "rgba(34,211,238," : "rgba(167,139,250,") + alpha + ")";
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
             }
-            glowBoost = pull;
-            ctx.lineWidth = isLanding ? 1.6 : 1;
-            ctx.strokeStyle = isLanding
-              ? "rgba(34,211,238," + (0.8 * glowBoost) + ")"
-              : "rgba(255,178,122," + (0.28 * glowBoost) + ")";
-            ctx.beginPath();
-            ctx.moveTo(mouse.x, mouse.y);
-            ctx.lineTo(p.x, p.y);
-            ctx.stroke();
           }
         }
 
-        /* Damping + speed cap, then integrate */
-        p.vx *= 0.92;
-        p.vy *= 0.92;
-        const speed = Math.hypot(p.vx, p.vy);
-        const maxSpeed = isLanding ? 3.2 : 2.4;
-        if (speed > maxSpeed) { p.vx = p.vx / speed * maxSpeed; p.vy = p.vy / speed * maxSpeed; }
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < -10) p.x = -10; else if (p.x > W + 10) p.x = W + 10;
-        if (p.y < -10) p.y = -10; else if (p.y > H + 10) p.y = H + 10;
+        for (const p of particles) {
+          /* Spring toward the (slowly wandering) home anchor — this is
+             what brings the particle back to normal once the cursor
+             has moved away. */
+          const wanderAmp = isLanding ? 14 : 7;
+          const homeX = p.hx + Math.sin(now / (isLanding ? 1800 : 2800) + p.phase) * wanderAmp;
+          const homeY = p.hy + Math.cos(now / (isLanding ? 2200 : 3400) + p.phase) * wanderAmp;
+          p.vx += (homeX - p.x) * 0.018;
+          p.vy += (homeY - p.y) * 0.018;
 
-        const twinkle = (isLanding ? 0.52 : 0.38) + 0.28 * Math.sin(now / 900 + p.phase);
-        const alpha = Math.min(1, twinkle + glowBoost * 0.55);
-        const rgb = p.color.join(",");
-        ctx.fillStyle = "rgba(" + rgb + "," + (alpha * 0.35) + ")";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 2.6, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "rgba(" + rgb + "," + alpha + ")";
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
+          /* Cursor close by: come toward it (with a slight swirl),
+             brighten, and link to it. On the landing page the link is
+             drawn much more clearly and the particle also picks up the
+             cursor's movement, travelling along with it for a bit.
+             The spring above wins back once the cursor leaves. */
+          let glowBoost = 0;
+          if (mouse.active) {
+            const dx = mouse.x - p.x, dy = mouse.y - p.y;
+            const d = Math.hypot(dx, dy);
+            if (d < CURSOR_DIST && d > 0.01) {
+              const pull = 1 - d / CURSOR_DIST;
+              const nx = dx / d, ny = dy / d; /* particle -> cursor */
+              if (isLanding) {
+                /* Closed shape: settle onto a ring around the cursor
+                   (keeping your current angle around it), swirl gently
+                   along the ring, and travel with the cursor's movement.
+                   The clear cursor links + gated neighbour links trace
+                   the closed loop. */
+                const RING_R = 95;
+                const ringX = mouse.x - nx * RING_R;
+                const ringY = mouse.y - ny * RING_R;
+                p.vx += (ringX - p.x) * 0.055 * pull + ny * pull * 0.018 +
+                  cursorVel.x * 0.055 * pull;
+                p.vy += (ringY - p.y) * 0.055 * pull - nx * pull * 0.018 +
+                  cursorVel.y * 0.055 * pull;
+              } else {
+                const f = pull * 0.045;
+                p.vx += nx * f - ny * f * 0.35;
+                p.vy += ny * f + nx * f * 0.35;
+              }
+              glowBoost = pull;
+              ctx.lineWidth = isLanding ? 1.6 : 1;
+              ctx.strokeStyle = isLanding
+                ? "rgba(34,211,238," + (0.8 * glowBoost) + ")"
+                : "rgba(255,178,122," + (0.28 * glowBoost) + ")";
+              ctx.beginPath();
+              ctx.moveTo(mouse.x, mouse.y);
+              ctx.lineTo(p.x, p.y);
+              ctx.stroke();
+            }
+          }
+
+          /* Damping + speed cap, then integrate */
+          p.vx *= 0.92;
+          p.vy *= 0.92;
+          const speed = Math.hypot(p.vx, p.vy);
+          const maxSpeed = isLanding ? 3.2 : 2.4;
+          if (speed > maxSpeed) { p.vx = p.vx / speed * maxSpeed; p.vy = p.vy / speed * maxSpeed; }
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < -10) p.x = -10; else if (p.x > W + 10) p.x = W + 10;
+          if (p.y < -10) p.y = -10; else if (p.y > H + 10) p.y = H + 10;
+
+          const twinkle = (isLanding ? 0.52 : 0.38) + 0.28 * Math.sin(now / 900 + p.phase);
+          const alpha = Math.min(1, twinkle + glowBoost * 0.55);
+          const rgb = p.color.join(",");
+          ctx.fillStyle = "rgba(" + rgb + "," + (alpha * 0.35) + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 2.6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(" + rgb + "," + alpha + ")";
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
-    }
-    requestAnimationFrame(frame);
-  })();
+    })();
+  }
+
 
   const countUp = (el) => {
     const target = Number(String(el.textContent).trim());
@@ -698,7 +708,7 @@ function subjectIndicatorHtml(subjectId) {
   const s = getSubjectById(sid);
   if (!s) return "";
   return '<span class="subject-indicator" title="Selected subject">' +
-    '<span aria-hidden="true">◈</span> ' + esc(s.name) + "</span>";
+    '<span class="icon-host" data-icon="layers" aria-hidden="true"></span> ' + esc(s.name) + "</span>";
 }
 
 /* Appends a compact subject selector to `host`.  When the site has more
@@ -718,7 +728,7 @@ function mountSubjectSwitcher(host, opts) {
 
   const label = document.createElement("span");
   label.className = "subject-bar-label";
-  label.innerHTML = '<span aria-hidden="true">◈</span> Subject';
+  label.innerHTML = '<span class="icon-host" data-icon="layers" aria-hidden="true"></span> Subject';
   wrap.appendChild(label);
 
   if (list.length > 1) {

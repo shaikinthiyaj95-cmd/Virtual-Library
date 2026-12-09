@@ -24,6 +24,10 @@
   </script>
 <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/beta.css">
 </head>
 <body>
   <div class="page-progress" aria-hidden="true"></div>
@@ -46,11 +50,11 @@
         <a href="profile.html" data-nav-id="profile">Profile</a>
       </nav>
       <div class="topbar-actions">
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">☾</button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
         <a class="topbar-avatar" href="profile.html" data-nav aria-label="Open profile page" title="Profile">
           <span class="avatar" id="topAvatar" aria-hidden="true">?</span>
         </a>
-        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
       </div>
     </div>
     <div class="site-header-sub">
@@ -99,7 +103,7 @@
               <span id="fileName">main.py</span>
             </div>
             <div class="editor-actions">
-              <button type="button" id="resetCode" class="editor-btn">↻ Reset</button>
+              <button type="button" id="resetCode" class="editor-btn"><span class="icon-host" data-icon="refresh"></span> Reset</button>
               <button type="button" id="copyCode" class="editor-btn">Copy</button>
               <button type="button" id="runCodeBtn" class="run-code-btn">▶ Run Code</button>
               <button type="button" id="stopCode" class="editor-btn">■ Stop</button>
@@ -156,6 +160,7 @@
   <script src="js/data-store.js"></script>
   <script src="js/zip.js"></script>
   <script src="js/transfer.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/common.js"></script>
 
   <!-- File cards + shared viewer + uploaded-file storage (used by the

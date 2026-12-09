@@ -35,15 +35,15 @@ const socialLinks = {
    Each tile links out to a platform for learning this subject.
    Remove a line to hide a tile.                                        */
 const learningSuggestions = [
-  { platform: "Kaggle Learn", icon: "⚔", note: "Free hands-on micro-courses: Python, Pandas, Data Visualization, Machine Learning", url: "https://www.kaggle.com/learn" },
-  { platform: "NPTEL / SWAYAM", icon: "🎓", note: "University-level Data Science courses you can audit free of cost", url: "https://swayam.gov.in/explorer" },
-  { platform: "Coursera", icon: "📖", note: "Python for Everybody and Andrew Ng's Machine Learning specialisations", url: "https://www.coursera.org/specializations/python" },
-  { platform: "StatQuest", icon: "📊", note: "Statistics and machine learning made intuitive, on YouTube", url: "https://www.youtube.com/@statquest" },
-  { platform: "Krish Naik", icon: "🎤", note: "Data science and ML tutorials explained in practice", url: "https://www.youtube.com/@krishnaik06" },
-  { platform: "freeCodeCamp", icon: "✳", note: "Full-length free Python and data science courses", url: "https://www.freecodecamp.org/learn" },
-  { platform: "fast.ai", icon: "🚀", note: "Practical, code-first deep learning courses", url: "https://www.fast.ai/" },
-  { platform: "W3Schools", icon: "🐍", note: "Quick Python and pandas syntax reference", url: "https://www.w3schools.com/python/" },
-  { platform: "Towards Data Science", icon: "✍", note: "Daily articles on real-world data science", url: "https://towardsdatascience.com/" }
+  { platform: "Kaggle Learn", icon: "chart", note: "Free hands-on micro-courses: Python, Pandas, Data Visualization, Machine Learning", url: "https://www.kaggle.com/learn" },
+  { platform: "NPTEL / SWAYAM", icon: "graduation-cap", note: "University-level Data Science courses you can audit free of cost", url: "https://swayam.gov.in/explorer" },
+  { platform: "Coursera", icon: "book-open", note: "Python for Everybody and Andrew Ng's Machine Learning specialisations", url: "https://www.coursera.org/specializations/python" },
+  { platform: "StatQuest", icon: "chart", note: "Statistics and machine learning made intuitive, on YouTube", url: "https://www.youtube.com/@statquest" },
+  { platform: "Krish Naik", icon: "youtube", note: "Data science and ML tutorials explained in practice", url: "https://www.youtube.com/@krishnaik06" },
+  { platform: "freeCodeCamp", icon: "code", note: "Full-length free Python and data science courses", url: "https://www.freecodecamp.org/learn" },
+  { platform: "fast.ai", icon: "zap", note: "Practical, code-first deep learning courses", url: "https://www.fast.ai/" },
+  { platform: "W3Schools", icon: "terminal", note: "Quick Python and pandas syntax reference", url: "https://www.w3schools.com/python/" },
+  { platform: "Towards Data Science", icon: "file-text", note: "Daily articles on real-world data science", url: "https://towardsdatascience.com/" }
 ];
 
 /*=====================================================================/

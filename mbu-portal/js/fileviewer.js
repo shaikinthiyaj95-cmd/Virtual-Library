@@ -13,27 +13,27 @@
    ===================================================================== */
 
 const FILE_KINDS = {
-  pdf:  { icon: "📄", label: "PDF document",         view: "View",     viewer: "frame" },
-  txt:  { icon: "📄", label: "Text file",            view: "View",     viewer: "frame" },
-  md:   { icon: "📄", label: "Markdown file",        view: "View",     viewer: "frame" },
-  csv:  { icon: "📄", label: "CSV file",             view: "View",     viewer: "frame" },
-  png:  { icon: "🖼", label: "Image",                view: "View",     viewer: "image" },
-  jpg:  { icon: "🖼", label: "Image",                view: "View",     viewer: "image" },
-  jpeg: { icon: "🖼", label: "Image",                view: "View",     viewer: "image" },
-  gif:  { icon: "🖼", label: "Image",                view: "View",     viewer: "image" },
-  svg:  { icon: "🖼", label: "Image",                view: "View",     viewer: "image" },
-  webp: { icon: "🖼", label: "Image",                view: "View",     viewer: "image" },
-  bmp:  { icon: "🖼", label: "Image",                view: "View",     viewer: "image" },
-  ppt:  { icon: "📊", label: "PowerPoint presentation", view: null,     viewer: "open" },
-  pptx: { icon: "📊", label: "PowerPoint presentation", view: null,     viewer: "open" },
-  xls:  { icon: "📊", label: "Spreadsheet",          view: null,        viewer: "open" },
-  xlsx: { icon: "📊", label: "Spreadsheet",          view: null,        viewer: "open" },
-  doc:  { icon: "📝", label: "Word document",        view: null,        viewer: "open" },
-  docx: { icon: "📝", label: "Word document",        view: null,        viewer: "open" },
-  ipynb: { icon: "🧪", label: "Jupyter notebook",     view: null,        viewer: "open" },
-  zip:  { icon: "📦", label: "Archive",              view: null,        viewer: "open" },
-  rar:  { icon: "📦", label: "Archive",              view: null,        viewer: "open" },
-  "7z": { icon: "📦", label: "Archive",              view: null,        viewer: "open" }
+  pdf:  { icon: "file-text", label: "PDF document",         view: "View",     viewer: "frame" },
+  txt:  { icon: "file-text", label: "Text file",            view: "View",     viewer: "frame" },
+  md:   { icon: "file-text", label: "Markdown file",        view: "View",     viewer: "frame" },
+  csv:  { icon: "spreadsheet", label: "CSV file",             view: "View",     viewer: "frame" },
+  png:  { icon: "image", label: "Image",                view: "View",     viewer: "image" },
+  jpg:  { icon: "image", label: "Image",                view: "View",     viewer: "image" },
+  jpeg: { icon: "image", label: "Image",                view: "View",     viewer: "image" },
+  gif:  { icon: "image", label: "Image",                view: "View",     viewer: "image" },
+  svg:  { icon: "image", label: "Image",                view: "View",     viewer: "image" },
+  webp: { icon: "image", label: "Image",                view: "View",     viewer: "image" },
+  bmp:  { icon: "image", label: "Image",                view: "View",     viewer: "image" },
+  ppt:  { icon: "presentation", label: "PowerPoint presentation", view: null,     viewer: "open" },
+  pptx: { icon: "presentation", label: "PowerPoint presentation", view: null,     viewer: "open" },
+  xls:  { icon: "spreadsheet", label: "Spreadsheet",          view: null,        viewer: "open" },
+  xlsx: { icon: "spreadsheet", label: "Spreadsheet",          view: null,        viewer: "open" },
+  doc:  { icon: "file-text", label: "Word document",        view: null,        viewer: "open" },
+  docx: { icon: "file-text", label: "Word document",        view: null,        viewer: "open" },
+  ipynb: { icon: "flask", label: "Jupyter notebook",     view: null,        viewer: "open" },
+  zip:  { icon: "archive", label: "Archive",              view: null,        viewer: "open" },
+  rar:  { icon: "archive", label: "Archive",              view: null,        viewer: "open" },
+  "7z": { icon: "archive", label: "Archive",              view: null,        viewer: "open" }
 };
 
 function fileExtension(file) {
@@ -51,7 +51,7 @@ function fileKind(file) {
   const extension = fileExtension(file);
   const known = FILE_KINDS[extension];
   if (known) return Object.assign({ extension: extension }, known);
-  return { extension: extension, icon: "📎", label: "File", view: null, viewer: "open" };
+  return { extension: extension, icon: "file", label: "File", view: null, viewer: "open" };
 }
 
 /* ---------------- URL safety ---------------- */
@@ -83,7 +83,7 @@ function fileRowHtml(file, index) {
 
   return `
     <div class="file-row">
-      <span class="file-ico" aria-hidden="true">${kind.icon}</span>
+      <span class="file-ico" aria-hidden="true">${window.MBUIcons ? window.MBUIcons.svg(kind.icon) : ""}</span>
       <div class="file-meta">
         <strong>${esc(file.name)}</strong>
         <small>${esc(meta)}</small>
@@ -113,7 +113,7 @@ function buildFileViewer() {
     <div class="modal file-modal" role="dialog" aria-modal="true" aria-labelledby="fileViewerTitle">
       <div class="modal-head">
         <h2 id="fileViewerTitle">File</h2>
-        <button class="icon-btn" id="fileViewerClose" type="button" aria-label="Close file viewer">✕</button>
+        <button class="icon-btn" id="fileViewerClose" type="button" aria-label="Close file viewer"><span class="icon-host" data-icon="x"></span></button>
       </div>
       <div class="file-modal-body" id="fileViewerBody"></div>
       <div class="modal-actions">
@@ -140,7 +140,7 @@ function buildFileViewer() {
 function fileMissingHtml(name) {
   return `
     <div class="empty">
-      <div class="empty-icon" aria-hidden="true">⚠</div>
+      <div class="empty-icon" data-icon="alert-triangle" aria-hidden="true"></div>
       <h3>File not found</h3>
       <p>${esc(name)} could not be loaded. It may have been moved or not uploaded yet.</p>
     </div>`;

@@ -29,6 +29,18 @@
     $("#statSub").textContent = all.reduce((n, e) => n + e.subExperiments.length, 0);
   }
 
+
+  function suggestionIcon(s) {
+    const name = String((s && s.icon) || "");
+    if (window.MBUIcons && window.MBUIcons.names.indexOf(name) > -1) {
+      return '<span class="icon-host" aria-hidden="true">' + window.MBUIcons.svg(name) + "</span>";
+    }
+    const initials = String((s && s.platform) || "?")
+      .split(/[^A-Za-z0-9]+/).filter(Boolean).slice(0, 2)
+      .map((w) => w.charAt(0).toUpperCase()).join("") || "?";
+    return '<span class="mark" aria-hidden="true">' + esc(initials) + "</span>";
+  }
+
   /* ---------- Suggestions to learn the subject ---------- */
   function renderSuggestions() {
     const grid = $("#sugGrid");
@@ -50,7 +62,7 @@
       return `
       <a class="res-tile" href="${esc(safe)}" target="_blank" rel="noopener noreferrer"
          aria-label="${esc(s.platform)} — opens in a new tab">
-        <span aria-hidden="true">${esc(s.icon || "★")}</span>
+        ${suggestionIcon(s)}
         <strong>${esc(s.platform)}</strong>
         <small>${esc(s.note || "")}</small>
       </a>`;

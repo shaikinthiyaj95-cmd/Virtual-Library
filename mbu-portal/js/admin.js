@@ -27,7 +27,7 @@ window.MBUAdmin = (function () {
 
   /* ---- Authoring switch --------------------------------------------
      Edit Mode is a local authoring tool, not authentication: changes
-     are saved in this browser only.  The ✎ button stays visible in the
+     are saved in this browser only.  The pencil button stays visible in the
      top bar (like before) so anyone can start editing; ?edit=1 and
      Ctrl+Shift+E still work as shortcuts. */
   const REQUIRE_PASSWORD = false;
@@ -111,7 +111,7 @@ window.MBUAdmin = (function () {
           <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="admConfirmMsg">
             <div class="modal-head">
               <h2 id="admConfirmTitle">Please confirm</h2>
-              <button class="icon-btn" type="button" data-adm-cancel aria-label="Close dialog">✕</button>
+              <button class="icon-btn" type="button" data-adm-cancel aria-label="Close dialog"><span class="icon-host" data-icon="x"></span></button>
             </div>
             <p id="admConfirmMsg" style="margin:4px 0 18px;line-height:1.6"></p>
             <div class="modal-actions">
@@ -164,7 +164,7 @@ window.MBUAdmin = (function () {
           <div class="modal" role="dialog" aria-modal="true" aria-labelledby="admFormTitle">
             <div class="modal-head">
               <h2 id="admFormTitle">Edit</h2>
-              <button class="icon-btn" type="button" data-adm-cancel aria-label="Close dialog">✕</button>
+              <button class="icon-btn" type="button" data-adm-cancel aria-label="Close dialog"><span class="icon-host" data-icon="x"></span></button>
             </div>
             <form id="admFormBody" novalidate></form>
             <p class="adm-dialog-error" id="admFormError" hidden></p>
@@ -253,7 +253,7 @@ window.MBUAdmin = (function () {
           <div class="modal" role="dialog" aria-modal="true" aria-labelledby="admCodeTitle">
             <div class="modal-head">
               <h2 id="admCodeTitle">Edit code</h2>
-              <button class="icon-btn" type="button" data-adm-cancel aria-label="Close code editor">✕</button>
+              <button class="icon-btn" type="button" data-adm-cancel aria-label="Close code editor"><span class="icon-host" data-icon="x"></span></button>
             </div>
             <div class="adm-code-toolbar">
               <button class="btn btn-ghost" type="button" data-adm-copy>Copy</button>
@@ -288,7 +288,7 @@ window.MBUAdmin = (function () {
         toast("Reset to the last saved version");
       }
       function onCopy() {
-        const done = () => toast("✓ Code copied");
+        const done = () => toast("Code copied");
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(area.value).then(done)
             .catch(() => { area.select(); document.execCommand("copy"); done(); });
@@ -433,7 +433,7 @@ window.MBUAdmin = (function () {
         }
         target.innerHTML = spec.render ? spec.render(value) : window.esc(value);
         close();
-        toast("✓ " + (spec.label || "Content") + " saved");
+        toast("" + (spec.label || "Content") + " saved");
       };
       if (removed && spec.confirmRemovals !== false) {
         confirmAction(
@@ -455,7 +455,7 @@ window.MBUAdmin = (function () {
     });
   }
 
-  /* Inject a "✎ Edit" button into btnHost that edits target in place.
+  /* Inject an Edit button into btnHost that edits target in place.
      The guard is per TARGET so a host element (e.g. the page hero) can
      carry more than one edit button (title + summary). */
   function bindEdit(btnHost, target, spec) {
@@ -465,7 +465,7 @@ window.MBUAdmin = (function () {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "adm-edit-btn adm-ui";
-    btn.textContent = "✎ Edit";
+    btn.innerHTML = (window.MBUIcons ? window.MBUIcons.svg("pencil", "icon icon-sm") : "") + " Edit";
     btn.setAttribute("aria-label", "Edit " + (spec.label || "content"));
     btn.addEventListener("click", () => openInlineEditor(target, spec));
     btnHost.appendChild(btn);
@@ -482,7 +482,7 @@ window.MBUAdmin = (function () {
     bar.setAttribute("role", "toolbar");
     bar.setAttribute("aria-label", "Edit mode controls");
     bar.innerHTML = `
-      <span class="adm-badge"><span aria-hidden="true">✎</span> Edit Mode</span>
+      <span class="adm-badge"><span class="icon-host" data-icon="pencil" aria-hidden="true"></span> Edit Mode</span>
       <span class="adm-note" title="Edits are stored in this browser only. Export a bundle to move them somewhere else.">saved in this browser</span>
       <button class="btn btn-ghost" type="button" id="admExportBtn" title="Download a .zip with your content and uploaded files">Export</button>
       <button class="btn btn-ghost" type="button" id="admImportBtn" title="Restore from an exported .zip or .json">Import</button>
@@ -514,7 +514,7 @@ window.MBUAdmin = (function () {
       }
       toast("Preparing the export bundle…");
       window.MBUTransfer.exportBundle()
-        .then((result) => toast("✓ Export ready (" + result.files + " uploaded file(s))"))
+        .then((result) => toast("Export ready (" + result.files + " uploaded file(s))"))
         .catch((err) => toast("Export failed: " + (err && err.message ? err.message : "unknown error")));
     });
 
@@ -532,7 +532,7 @@ window.MBUAdmin = (function () {
         toast("Importing…");
         window.MBUTransfer.importBundle(file)
           .then((result) => {
-            toast("✓ Imported" + (result.files ? " with " + result.files + " uploaded file(s)" : ""));
+            toast("Imported" + (result.files ? " with " + result.files + " uploaded file(s)" : ""));
             reloadKeepScroll();
           })
           .catch((err) => toast("Import failed: " + (err && err.message ? err.message : "not a valid portal export")));
@@ -594,7 +594,7 @@ window.MBUAdmin = (function () {
     startObserver();
     runEnhancers();
     restoreScroll();
-    toast("✎ Edit Mode ON - editing controls are now visible");
+    toast("Edit Mode ON - editing controls are now visible");
   }
 
   function deactivate(reload) {
@@ -628,7 +628,7 @@ window.MBUAdmin = (function () {
     btn.id = "admEntryBtn";
     btn.title = "Admin / Edit Mode";
     btn.setAttribute("aria-label", "Toggle Admin Edit Mode");
-    btn.textContent = "✎";
+    btn.innerHTML = window.MBUIcons ? window.MBUIcons.svg("pencil") : "Edit";
     host.insertBefore(btn, host.firstChild);
     btn.addEventListener("click", () => {
       if (active) { deactivate(true); return; }
@@ -708,7 +708,7 @@ window.MBUAdmin = (function () {
     if (window.MBUAdmin) {
       MBUAdmin.buildEntry();
       try {
-        /* ?edit=1 (or the older ?admin=1) reveals the ✎ button and turns
+        /* ?edit=1 (or the older ?admin=1) reveals the pencil button and turns
            Edit Mode on for this tab; the session key keeps it on while
            the author moves between pages. */
         if (MBUAdmin.wantsEditMode()) {

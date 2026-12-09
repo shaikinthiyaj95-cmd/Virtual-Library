@@ -5,7 +5,7 @@
    All lists start EMPTY by design.  Entries are added in Edit Mode
    (?edit=1 or Ctrl+Shift+E) with the section's add button, edited or
    deleted from each card, and a "to be learned" entry can be moved to
-   "Learned" with its ✓ button once you actually know it.
+   "Learned" with its check button once you actually know it.
 
    Storage reuses the MBUData store: entries live under the "skills"
    key ({ learned, toLearn, handsOn, certifications }) of
@@ -146,7 +146,7 @@
     skills[kind].unshift(entry);
     if (!writeSkills(skills)) { failSave(); return; }
     render();
-    window.MBUAdmin.toast("✓ Added: " + entry.name);
+    window.MBUAdmin.toast("Added: " + entry.name);
   }
 
   async function editSkill(kind, id) {
@@ -162,7 +162,7 @@
     skills[kind][idx] = applyValues(kind, values, skills[kind][idx]);
     if (!writeSkills(skills)) { failSave(); return; }
     render();
-    window.MBUAdmin.toast("✓ Skill updated");
+    window.MBUAdmin.toast("Skill updated");
   }
 
   async function deleteSkill(kind, id) {
@@ -194,7 +194,7 @@
     skills.learned.unshift(entry);
     if (!writeSkills(skills)) { failSave(); return; }
     render();
-    window.MBUAdmin.toast("✓ Moved to Learned — use ✎ to add your level");
+    window.MBUAdmin.toast("Moved to Learned — use Edit to add your level");
   }
 
   /* ---------------- rendering ---------------- */
@@ -206,35 +206,35 @@
     const meta = [];
     if (entry.category) meta.push('<span class="badge">' + esc(entry.category) + "</span>");
     if ((kind === "learned" || kind === "handsOn") && entry.level) {
-      meta.push('<span class="badge">★ ' + esc(entry.level) + "</span>");
+      meta.push('<span class="badge"><span class="icon-host" data-icon="star"></span> ' + esc(entry.level) + "</span>");
     }
     if (kind === "toLearn" && entry.priority) {
       meta.push('<span class="badge">Priority: ' + esc(entry.priority) + "</span>");
     }
     if (kind === "toLearn" && entry.target) {
-      meta.push('<span class="badge">📅 ' + esc(entry.target) + "</span>");
+      meta.push('<span class="badge"><span class="icon-host" data-icon="calendar"></span> ' + esc(entry.target) + "</span>");
     }
     if (kind === "certifications" && entry.issued) {
-      meta.push('<span class="badge">📅 Issued ' + esc(entry.issued) + "</span>");
+      meta.push('<span class="badge"><span class="icon-host" data-icon="calendar"></span> Issued ' + esc(entry.issued) + "</span>");
     }
     if (kind === "certifications" && entry.credentialId) {
-      meta.push('<span class="badge">🆔 ' + esc(entry.credentialId) + "</span>");
+      meta.push('<span class="badge">ID: ' + esc(entry.credentialId) + "</span>");
     }
     const subject = entry.subjectId && typeof window.getSubjectName === "function"
       ? window.getSubjectName(entry.subjectId) : "";
-    if (subject) meta.push('<span class="badge">◈ ' + esc(subject) + "</span>");
+    if (subject) meta.push('<span class="badge">' + esc(subject) + "</span>");
 
     const link = safeLink(entry.link);
     const tags = {
       learned: "LEARNED",
       toLearn: "TO LEARN",
-      handsOn: "🛠️ HANDS-ON",
-      certifications: "🏅 CERTIFICATION"
+      handsOn: "HANDS-ON",
+      certifications: "CERTIFICATION"
     };
     const tag = tags[kind] || "SKILL";
     const linkLabels = {
-      handsOn: "View project ↗",
-      certifications: "Verify ↗"
+      handsOn: "View project",
+      certifications: "Verify"
     };
 
     return '<article class="card skill-card skill-kind-' + esc(kind) +
@@ -247,14 +247,14 @@
       (link
         ? '<div class="card-actions"><a class="btn btn-primary" href="' + esc(link) +
           '" target="_blank" rel="noopener noreferrer">' +
-          esc(linkLabels[kind] || "View link ↗") + "</a></div>"
+          esc(linkLabels[kind] || "View link") + "</a></div>"
         : "") +
       '<div class="card-actions adm-ui">' +
       (kind === "toLearn"
-        ? '<button class="btn btn-ghost" type="button" data-skill-learned="' + esc(entry.id) + '">✓ Mark learned</button>'
+        ? '<button class="btn btn-ghost" type="button" data-skill-learned="' + esc(entry.id) + '"><span class="icon-host" data-icon="check"></span> Mark learned</button>'
         : "") +
-      '<button class="btn btn-ghost" type="button" data-skill-edit="' + esc(entry.id) + '">✎ Edit</button>' +
-      '<button class="btn btn-adm-danger" type="button" data-skill-del="' + esc(entry.id) + '">🗑 Delete</button>' +
+      '<button class="btn btn-ghost" type="button" data-skill-edit="' + esc(entry.id) + '"><span class="icon-host" data-icon="pencil"></span> Edit</button>' +
+      '<button class="btn btn-adm-danger" type="button" data-skill-del="' + esc(entry.id) + '"><span class="icon-host" data-icon="trash"></span> Delete</button>' +
       "</div></article>";
   }
 

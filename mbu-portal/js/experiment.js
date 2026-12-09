@@ -25,7 +25,7 @@
   if (!exp) {
     app.innerHTML = `
       <div class="empty">
-        <div class="empty-icon" aria-hidden="true">⚠</div>
+        <div class="empty-icon" data-icon="alert-triangle" aria-hidden="true"></div>
         <h3>Experiment not found</h3>
         <p>The experiment you opened does not exist${subjectLabel ? " in " + esc(subjectLabel) : ""}.</p>
         <p style="margin-top:16px"><a class="btn btn-primary" data-nav href="${esc(backHref)}">Back to experiments</a></p>
@@ -73,8 +73,8 @@
       <h1 id="expTitle">${esc(exp.name)}</h1>
       <p class="res-label">Experiment resources</p>
       <div class="res-links">
-        <a class="res-link" href="${esc(exp.youtube)}" target="_blank" rel="noopener"><span aria-hidden="true">▶</span> YouTube Tutorial</a>
-        <a class="res-link" href="${esc(exp.github)}" target="_blank" rel="noopener"><span aria-hidden="true">⌘</span> GitHub Repository</a>
+        <a class="res-link" href="${esc(exp.youtube)}" target="_blank" rel="noopener"><span class="icon-host" data-icon="youtube" aria-hidden="true"></span> YouTube Tutorial</a>
+        <a class="res-link" href="${esc(exp.github)}" target="_blank" rel="noopener"><span class="icon-host" data-icon="github" aria-hidden="true"></span> GitHub Repository</a>
       </div>
       <div class="subject-holder" id="subjectHolder"></div>
     </section>

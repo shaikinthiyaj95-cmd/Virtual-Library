@@ -16,7 +16,7 @@
   if (!data) {
     app.innerHTML = `
       <div class="empty">
-        <div class="empty-icon" aria-hidden="true">⚠</div>
+        <div class="empty-icon" data-icon="alert-triangle" aria-hidden="true"></div>
         <h3>Profile not available</h3>
         <p>The profile data could not be loaded.</p>
         <p style="margin-top:16px"><a class="btn btn-primary" data-nav href="dashboard.html">Back to Home</a></p>
@@ -46,8 +46,8 @@
 
   /* ---------------- Social links ---------------- */
   const ICONS = {
-    linkedin: "in", github: "GH", instagram: "◎", twitter: "𝕏",
-    x: "𝕏", youtube: "▶", email: "✉", website: "🌐"
+    linkedin: "in", github: "github", instagram: "IG", twitter: "X",
+    x: "X", youtube: "youtube", email: "mail", website: "globe"
   };
   const LABELS = {
     linkedin: "LinkedIn", github: "GitHub", instagram: "Instagram",
@@ -75,7 +75,7 @@
     if (!safe) return "";
     const isMail = safe.toLowerCase().indexOf("mailto:") === 0;
     const label = LABELS[key] || key.charAt(0).toUpperCase() + key.slice(1);
-    const icon = ICONS[key] || "🔗";
+    const icon = ICONS[key] || "link";
     const hint = isMail ? safe.slice(7) : hostOf(safe);
     const attrs = isMail
       ? ""
@@ -85,10 +85,15 @@
       '<a class="social-tile" href="' + esc(safe) + '"' + attrs +
       ' aria-label="' + esc(label) + ": " + esc(hint) + '"' +
       ' title="' + esc(label) + '">' +
-      '<span class="social-ico" aria-hidden="true">' + esc(icon) + "</span>" +
+      '<span class="social-ico" aria-hidden="true">' +
+      ((window.MBUIcons && window.MBUIcons.names.indexOf(icon) > -1)
+        ? window.MBUIcons.svg(icon)
+        : esc(icon)) + "</span>" +
       '<span class="social-text"><strong>' + esc(label) + "</strong>" +
       "<small>" + esc(hint) + "</small></span>" +
-      '<span class="social-go" aria-hidden="true">' + (isMail ? "✉" : "↗") + "</span>" +
+      '<span class="social-go" aria-hidden="true">' +
+      (window.MBUIcons ? window.MBUIcons.svg(isMail ? "mail" : "arrow-up-right", "icon icon-sm") : "") +
+      "</span>" +
       "</a>"
     );
   }).join("");

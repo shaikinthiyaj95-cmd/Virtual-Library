@@ -24,6 +24,10 @@
   </script>
 <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/beta.css">
 </head>
 <body>
   <div class="page-progress" aria-hidden="true"></div>
@@ -46,11 +50,11 @@
         <a href="profile.html" data-nav-id="profile">Profile</a>
       </nav>
       <div class="topbar-actions">
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">☾</button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
         <a class="topbar-avatar" href="profile.html" data-nav aria-label="Open profile page" title="Profile">
           <span class="avatar" id="topAvatar" aria-hidden="true">?</span>
         </a>
-        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
       </div>
     </div>
     <div class="site-header-sub">
@@ -66,7 +70,7 @@
 
       <section class="page-hero" aria-labelledby="careerPageTitle">
         <span class="exp-tag">DIGITAL LIBRARY</span>
-        <h1 id="careerPageTitle">🧭 Career</h1>
+        <h1 id="careerPageTitle">Career</h1>
         <p class="hero-lead">
           The career options you are exploring — the skills each one
           needs and the roadmap to get there. Create your own options
@@ -79,12 +83,12 @@
         <div class="projects-head">
           <h2 id="careerListTitle">Your career options</h2>
           <div class="projects-tools adm-ui" id="careerTools">
-            <button class="btn btn-primary" type="button" id="careerAddBtn">＋ Add career option</button>
+            <button class="btn btn-primary" type="button" id="careerAddBtn"><span class="icon-host" data-icon="plus"></span> Add career option</button>
           </div>
         </div>
         <div id="careerGrid" class="grid" role="list"></div>
         <div class="empty" id="careerEmpty">
-          <div class="empty-icon" aria-hidden="true">🧭</div>
+          <div class="empty-icon" data-icon="compass" aria-hidden="true"></div>
           <h3>No career options yet</h3>
           <p class="muted">Turn on Edit Mode and use <em>Add career option</em> to create your first one.</p>
         </div>
@@ -99,6 +103,7 @@
   <script src="js/zip.js"></script>
   <script src="js/transfer.js"></script>
   <script src="js/file-store.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/common.js"></script>
   <script src="js/careers.js"></script>
   <!-- Edit / Admin Mode -->

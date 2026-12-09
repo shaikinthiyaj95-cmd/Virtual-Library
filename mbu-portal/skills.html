@@ -24,6 +24,10 @@
   </script>
 <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/beta.css">
 </head>
 <body>
   <div class="page-progress" aria-hidden="true"></div>
@@ -46,11 +50,11 @@
         <a href="profile.html" data-nav-id="profile">Profile</a>
       </nav>
       <div class="topbar-actions">
-        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode">☾</button>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle dark mode"><svg class="icon" aria-hidden="true"><use href="#i-moon"></use></svg></button>
         <a class="topbar-avatar" href="profile.html" data-nav aria-label="Open profile page" title="Profile">
           <span class="avatar" id="topAvatar" aria-hidden="true">?</span>
         </a>
-        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg></button>
       </div>
     </div>
     <div class="site-header-sub">
@@ -66,13 +70,12 @@
 
       <section class="page-hero" aria-labelledby="skillsPageTitle">
         <span class="exp-tag">DIGITAL LIBRARY</span>
-        <h1 id="skillsPageTitle">★ Skills</h1>
+        <h1 id="skillsPageTitle">Skills</h1>
         <p class="hero-lead">
           Show what you can do two ways: <strong>hands-on</strong> work you
           actually built, and <strong>certifications</strong> you earned —
-          plus what you have learned and what you plan to learn next.
-          Nothing is published or sent anywhere — every skill stays in
-          this browser until you export it.
+          plus what you have learned and what you plan to learn next. Every
+          entry stays in this browser until you export it.
         </p>
       </section>
 
@@ -84,14 +87,14 @@
         <p class="muted">Pick a track, then turn on Edit Mode to add your own entries to it.</p>
         <div class="res-grid">
           <article class="res-tile skill-track-card skill-track-hands-on">
-            <span class="skill-track-icon" aria-hidden="true">🛠️</span>
+            <span class="skill-track-icon" data-icon="wrench" aria-hidden="true"></span>
             <h3>Hands-on</h3>
             <p>Things you actually built or did — projects, labs, hackathons and practical work, with a link to prove it.</p>
             <p class="skill-track-count" id="handsOnCount">0 entries</p>
             <p><a class="btn btn-ghost" href="#handsOnSection">View hands-on ↓</a></p>
           </article>
           <article class="res-tile skill-track-card skill-track-certifications">
-            <span class="skill-track-icon" aria-hidden="true">🏅</span>
+            <span class="skill-track-icon" data-icon="award" aria-hidden="true"></span>
             <h3>Certifications</h3>
             <p>Credentials you earned — courses and certificates with the issuer, date and a verify link for each one.</p>
             <p class="skill-track-count" id="certsCount">0 entries</p>
@@ -103,14 +106,14 @@
       <!-- HANDS-ON -->
       <section class="projects-section" id="handsOnSection" aria-labelledby="skillHandsOnTitle">
         <div class="projects-head">
-          <h2 id="skillHandsOnTitle">🛠️ Hands-on experience</h2>
+          <h2 id="skillHandsOnTitle"><span data-icon="wrench"></span> Hands-on experience</h2>
           <div class="projects-tools adm-ui" id="skillHandsOnTools">
-            <button class="btn btn-primary" type="button" id="skillAddHandsOnBtn">＋ Add hands-on</button>
+            <button class="btn btn-primary" type="button" id="skillAddHandsOnBtn"><span class="icon-host" data-icon="plus"></span> Add hands-on</button>
           </div>
         </div>
         <div id="handsOnGrid" class="grid" role="list"></div>
         <div class="empty" id="handsOnEmpty">
-          <div class="empty-icon" aria-hidden="true">🛠️</div>
+          <div class="empty-icon" data-icon="wrench" aria-hidden="true"></div>
           <h3>No hands-on entries yet</h3>
           <p class="muted">Turn on Edit Mode and use <em>Add hands-on</em> to record a project or practical work — name, what you used, and a link to it if you have one.</p>
         </div>
@@ -119,14 +122,14 @@
       <!-- CERTIFICATIONS -->
       <section class="projects-section" id="certsSection" aria-labelledby="skillCertsTitle">
         <div class="projects-head">
-          <h2 id="skillCertsTitle">🏅 Certifications</h2>
+          <h2 id="skillCertsTitle"><span data-icon="award"></span> Certifications</h2>
           <div class="projects-tools adm-ui" id="skillCertsTools">
-            <button class="btn btn-primary" type="button" id="skillAddCertsBtn">＋ Add certification</button>
+            <button class="btn btn-primary" type="button" id="skillAddCertsBtn"><span class="icon-host" data-icon="plus"></span> Add certification</button>
           </div>
         </div>
         <div id="certsGrid" class="grid" role="list"></div>
         <div class="empty" id="certsEmpty">
-          <div class="empty-icon" aria-hidden="true">🏅</div>
+          <div class="empty-icon" data-icon="award" aria-hidden="true"></div>
           <h3>No certifications yet</h3>
           <p class="muted">Turn on Edit Mode and use <em>Add certification</em> to record a certificate — its issuer, when you got it, and a verify link.</p>
         </div>
@@ -134,14 +137,14 @@
 
       <section class="projects-section" aria-labelledby="skillLearnedTitle">
         <div class="projects-head">
-          <h2 id="skillLearnedTitle">✅ Learned</h2>
+          <h2 id="skillLearnedTitle"><span data-icon="check"></span> Learned</h2>
           <div class="projects-tools adm-ui" id="skillLearnedTools">
-            <button class="btn btn-primary" type="button" id="skillAddLearnedBtn">＋ Add learned skill</button>
+            <button class="btn btn-primary" type="button" id="skillAddLearnedBtn"><span class="icon-host" data-icon="plus"></span> Add learned skill</button>
           </div>
         </div>
         <div id="learnedGrid" class="grid" role="list"></div>
         <div class="empty" id="learnedEmpty">
-          <div class="empty-icon" aria-hidden="true">✓</div>
+          <div class="empty-icon" data-icon="check" aria-hidden="true"></div>
           <h3>No learned skills yet</h3>
           <p class="muted">Turn on Edit Mode and use <em>Add learned skill</em> to record what you already know.</p>
         </div>
@@ -149,14 +152,14 @@
 
       <section class="projects-section" aria-labelledby="skillToLearnTitle">
         <div class="projects-head">
-          <h2 id="skillToLearnTitle">🎯 To be learned</h2>
+          <h2 id="skillToLearnTitle"><span data-icon="target"></span> To be learned</h2>
           <div class="projects-tools adm-ui" id="skillToLearnTools">
-            <button class="btn btn-primary" type="button" id="skillAddToLearnBtn">＋ Add to-learn skill</button>
+            <button class="btn btn-primary" type="button" id="skillAddToLearnBtn"><span class="icon-host" data-icon="plus"></span> Add to-learn skill</button>
           </div>
         </div>
         <div id="toLearnGrid" class="grid" role="list"></div>
         <div class="empty" id="toLearnEmpty">
-          <div class="empty-icon" aria-hidden="true">🎯</div>
+          <div class="empty-icon" data-icon="target" aria-hidden="true"></div>
           <h3>Nothing queued yet</h3>
           <p class="muted">Turn on Edit Mode and use <em>Add to-learn skill</em> to plan what you will learn next.</p>
         </div>
@@ -171,6 +174,7 @@
   <script src="js/zip.js"></script>
   <script src="js/transfer.js"></script>
   <script src="js/file-store.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/common.js"></script>
   <script src="js/skills.js"></script>
   <!-- Edit / Admin Mode -->

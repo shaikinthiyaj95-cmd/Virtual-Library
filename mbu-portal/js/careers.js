@@ -96,7 +96,7 @@
     list.unshift(entry);
     if (!writeCareers(list)) { failSave(); return; }
     render();
-    window.MBUAdmin.toast("✓ Career option added");
+    window.MBUAdmin.toast("Career option added");
   }
 
   async function editCareer(id) {
@@ -111,7 +111,7 @@
     list[idx] = applyValues(values, list[idx]);
     if (!writeCareers(list)) { failSave(); return; }
     render();
-    window.MBUAdmin.toast("✓ Career option updated");
+    window.MBUAdmin.toast("Career option updated");
   }
 
   async function deleteCareer(id) {
@@ -138,7 +138,7 @@
     if (entry.outlook) meta.push('<span class="badge">' + esc(entry.outlook) + "</span>");
     const subject = entry.subjectId && typeof window.getSubjectName === "function"
       ? window.getSubjectName(entry.subjectId) : "";
-    if (subject) meta.push('<span class="badge">◈ ' + esc(subject) + "</span>");
+    if (subject) meta.push('<span class="badge">' + esc(subject) + "</span>");
 
     const skills = Array.isArray(entry.skills) ? entry.skills.filter(Boolean) : [];
     const steps = Array.isArray(entry.steps) ? entry.steps.filter(Boolean) : [];
@@ -162,11 +162,11 @@
         : "") +
       (link
         ? '<div class="card-actions"><a class="btn btn-primary" href="' + esc(link) +
-          '" target="_blank" rel="noopener noreferrer">View link ↗</a></div>'
+          '" target="_blank" rel="noopener noreferrer">View link <span class="icon-host" data-icon="external-link"></span></a></div>'
         : "") +
       '<div class="card-actions adm-ui">' +
-      '<button class="btn btn-ghost" type="button" data-career-edit="' + esc(entry.id) + '">✎ Edit</button>' +
-      '<button class="btn btn-adm-danger" type="button" data-career-del="' + esc(entry.id) + '">🗑 Delete</button>' +
+      '<button class="btn btn-ghost" type="button" data-career-edit="' + esc(entry.id) + '"><span class="icon-host" data-icon="pencil"></span> Edit</button>' +
+      '<button class="btn btn-adm-danger" type="button" data-career-del="' + esc(entry.id) + '"><span class="icon-host" data-icon="trash"></span> Delete</button>' +
       "</div></article>";
   }
 
