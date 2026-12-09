@@ -773,7 +773,7 @@ function renderTopSubject() {
 
     const label = document.createElement("span");
     label.className = "topbar-subject-label";
-    label.textContent = "◈ Current subject";
+    label.textContent = "Current subject";
     block.appendChild(label);
 
     const name = document.createElement("strong");
@@ -783,7 +783,7 @@ function renderTopSubject() {
 
     const links = document.createElement("span");
     links.className = "topbar-subject-links";
-    [["❏ Modules", "modules.html"], ["🧪 Experiments", "experiments.html"]].forEach((pair) => {
+    [["Modules", "modules.html"], ["Experiments", "experiments.html"]].forEach((pair) => {
       const a = document.createElement("a");
       a.href = withSubject(pair[1], sid);
       a.setAttribute("data-nav", "");

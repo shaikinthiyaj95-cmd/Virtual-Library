@@ -317,14 +317,6 @@ p {
   transition: background 0.2s, color 0.2s, transform 0.2s;
 }
 
-.nav a .ico {
-  width: auto;
-  text-align: center;
-  opacity: 0.85;
-  font-size: 0.95em;
-  transition: transform 0.25s ease;
-}
-
 .nav a::after {
   content: "";
   position: absolute;
@@ -347,10 +339,6 @@ p {
 
 .nav a:hover::after {
   transform: scaleX(1);
-}
-
-.nav a:hover .ico {
-  transform: translateY(-2px) scale(1.15);
 }
 
 .nav a.active {
@@ -3834,12 +3822,8 @@ button.res-link {
   }
 }
 
-/* Crowded top bar: drop nav icons first, then the brand subtitle */
+/* Crowded top bar: drop the brand subtitle */
 @media (max-width: 1150px) {
-  .nav a .ico {
-    display: none;
-  }
-
   .brand-text small {
     display: none;
   }
@@ -4549,8 +4533,8 @@ body {
 .landing-page {
   /* Static dark palette for the landing page, independent of the
      saved light/dark choice used by the inner pages. */
-  --bg: #03211d;
-  --surface: #062825;
+  --bg: #021512;
+  --surface: #04211d;
   --surface-2: #0a3530;
   --text: #eef7f2;
   --text-2: #c9e8dd;
@@ -4566,37 +4550,67 @@ body {
 
 body.landing-page {
   background:
-    radial-gradient(1200px 800px at 82% -12%, #0b3b35 0%, transparent 55%),
-    radial-gradient(900px 700px at -12% 108%, #06303e 0%, transparent 55%),
+    radial-gradient(1200px 800px at 82% -12%, #062822 0%, transparent 55%),
+    radial-gradient(900px 700px at -12% 108%, #04222b 0%, transparent 55%),
     var(--bg);
+}
+
+/* Dim the aurora glows on landing so the page reads clearly dark */
+.landing-page .ambient-bg span {
+  opacity: 0.38;
 }
 
 .landing-page .ambient-bg::before {
   background:
-    radial-gradient(ellipse 58% 100% at 18% 42%, rgba(34, 211, 238, 0.36), transparent 70%),
-    radial-gradient(ellipse 52% 92% at 52% 18%, rgba(163, 230, 53, 0.28), transparent 70%),
-    radial-gradient(ellipse 55% 100% at 84% 46%, rgba(52, 211, 153, 0.30), transparent 70%),
-    radial-gradient(ellipse 42% 80% at 38% 82%, rgba(251, 146, 60, 0.24), transparent 70%);
+    radial-gradient(ellipse 58% 100% at 18% 42%, rgba(34, 211, 238, 0.20), transparent 70%),
+    radial-gradient(ellipse 52% 92% at 52% 18%, rgba(163, 230, 53, 0.14), transparent 70%),
+    radial-gradient(ellipse 55% 100% at 84% 46%, rgba(52, 211, 153, 0.18), transparent 70%),
+    radial-gradient(ellipse 42% 80% at 38% 82%, rgba(251, 146, 60, 0.12), transparent 70%);
+  filter: blur(48px) saturate(1.05);
 }
 
 .landing-page .ambient-bg span:nth-child(1) {
-  background: radial-gradient(circle, rgba(251, 146, 60, 0.50), transparent 70%);
+  background: radial-gradient(circle, rgba(251, 146, 60, 0.30), transparent 70%);
 }
 
 .landing-page .ambient-bg span:nth-child(2) {
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.48), transparent 70%);
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.30), transparent 70%);
 }
 
 .landing-page .ambient-bg span:nth-child(3) {
-  background: radial-gradient(circle, rgba(163, 230, 53, 0.36), transparent 70%);
+  background: radial-gradient(circle, rgba(163, 230, 53, 0.22), transparent 70%);
 }
 
 .landing-page .ambient-bg span:nth-child(4) {
-  background: radial-gradient(circle, rgba(232, 121, 249, 0.32), transparent 70%);
+  background: radial-gradient(circle, rgba(232, 121, 249, 0.20), transparent 70%);
 }
 
 .landing-page .ambient-bg span:nth-child(5) {
-  background: radial-gradient(circle, rgba(250, 204, 21, 0.40), transparent 70%);
+  background: radial-gradient(circle, rgba(250, 204, 21, 0.25), transparent 70%);
+}
+
+/* Total dark landing page: no aurora/orb/starfield light at all —
+   only the single-colour cyan points and their lines remain. */
+body.landing-page {
+  background: var(--bg);
+}
+
+.landing-page .ambient-bg::before,
+.landing-page .ambient-bg::after {
+  display: none;
+}
+
+.landing-page .ambient-bg span {
+  display: none;
+}
+
+.landing-page .res-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.landing-page .res-tile:hover {
+  box-shadow: var(--shadow-lg);
 }
 
 @media (max-width: 640px) {
