@@ -6,20 +6,19 @@ The portal is organised into **subjects** — each subject owns its own modules,
 
 ## Run it
 
-**Option 1 – just open it:** double-click `index.html`.
+**Option 1 – just open it:** double-click `dashboard.html` (the Home page; `index.html` redirects there).
 
-**Option 2 – VS Code (recommended):** open this folder in VS Code, install the *Live Server* extension, right-click `index.html` → *Open with Live Server*.
+**Option 2 – VS Code (recommended):** open this folder in VS Code, install the *Live Server* extension, right-click `dashboard.html` → *Open with Live Server*.
 
 The **Online Code Lab** (Python sandbox) works either way: over `http://` it runs Python in a Web Worker (recommended, the page stays responsive); on `file://` browsers block workers, so it transparently falls back to the main thread.
 
 ## Pages / routes
 
-All navigation uses plain `.html` files with query parameters (no router). Opening the project (or `index.html`) shows the **landing page** first; its **Enter Main Website** buttons take you into the site at `dashboard.html`.
+All navigation uses plain `.html` files with query parameters (no router). There is **no landing page**: the repo root and `index.html` redirect straight to Home (`dashboard.html`), and every page can be opened directly (bookmark, refresh or deep link) without an entry gate.
 
 | Page | URL |
 |---|---|
-| Landing page (animated aurora/particle background, Data Science chart visuals, **Enter Main Website** button into the portal) | `index.html` |
-| Home (student ID card + learning-suggestion tiles) | `dashboard.html` |
+| Home (student ID card + learning-suggestion tiles) | `dashboard.html` (site entry point; `index.html` redirects here) |
 | Dashboard (welcome, library-wide stats, featured experiments, your journey counts, embedded resources) | `portal.html` |
 | Subjects (Subject Management System: add/select/edit/delete) | `subjects.html` |
 | Experiments (asks you to select a subject first; experiments grouped by module, **+ Add Experiment**) | `experiments.html` |
@@ -78,7 +77,7 @@ their numbers, names and results match those notebooks.
 ```
 Digital-portal/
 ├── dashboard.html        Home (student ID card, hero stats, learning suggestions)
-├── index.html            Dashboard landing page (welcome, stats, featured experiments, journey counts, embedded resources)
+├── index.html            Redirect stub to dashboard.html (no landing page; kept for old links)
 ├── subjects.html         Subjects list (Subject Management System)
 ├── experiments.html      Experiments page (search, cards, + Add Experiment modal)
 ├── hackathon.html        Hackathon page (empty by default; Edit Mode adds hackathon projects)

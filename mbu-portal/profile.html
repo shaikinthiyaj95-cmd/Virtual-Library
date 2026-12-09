@@ -8,20 +8,6 @@
   <script>
     try { var t = localStorage.getItem("mbu-theme"); if (t) document.documentElement.setAttribute("data-theme", t); } catch (e) {}
   </script>
-    <script>
-    /* Entry gate: opening an inner page directly (bookmark / file) goes
-       via the landing page (index.html) first; inside-site navigation,
-       refreshes, and arrivals from another page of the site pass through. */
-    try {
-      var ref = document.referrer || "";
-      var fromInside = /\/[^\/]+\.html($|[?#])/.test(ref);
-      if (!sessionStorage.getItem("mbu-entered") && !fromInside) {
-        sessionStorage.setItem("mbu-return-to",
-          location.pathname.split("/").pop() + location.search + location.hash);
-        location.replace("index.html");
-      }
-    } catch (e) {}
-  </script>
 <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/admin.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
